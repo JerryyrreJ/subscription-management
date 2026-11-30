@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(19);
+SELECT plan(22);
 
 SELECT has_table('public', 'oauth_client_scopes', 'oauth_client_scopes exists');
 SELECT ok(
@@ -11,6 +11,11 @@ SELECT is(
   has_column_privilege('authenticated', 'public.oauth_client_scopes', 'last_used_at', 'UPDATE'),
   FALSE,
   'authenticated users cannot forge oauth_client_scopes.last_used_at'
+);
+SELECT is(
+  has_column_privilege('authenticated', 'public.user_profiles', 'is_premium', 'UPDATE'),
+  FALSE,
+  'authenticated users cannot update user_profiles.is_premium'
 );
 SELECT is(
   has_function_privilege(
@@ -78,12 +83,63 @@ VALUES (
   'client_chatgpt_1',
   'ChatGPT',
   ARRAY['read', 'write']
-);
+)
+ON CONFLICT (user_id, client_id) DO UPDATE
+SET
+  user_id = EXCLUDED.user_id,
+  client_id = EXCLUDED.client_id,
+  client_name = EXCLUDED.client_name,
+  scopes = EXCLUDED.scopes;
 
 SELECT is(
   (SELECT count(*)::integer FROM public.oauth_client_scopes),
   1,
-  'browser session can insert and read its own oauth_client_scopes'
+  'browser session can upsert (insert) and read its own oauth_client_scopes'
+);
+
+INSERT INTO public.oauth_client_scopes (user_id, client_id, client_name, scopes)
+VALUES (
+  '70000000-0000-4000-8000-000000000001',
+  'client_chatgpt_1',
+  'ChatGPT Desktop',
+  ARRAY['read']
+)
+ON CONFLICT (user_id, client_id) DO UPDATE
+SET
+  user_id = EXCLUDED.user_id,
+  client_id = EXCLUDED.client_id,
+  client_name = EXCLUDED.client_name,
+  scopes = EXCLUDED.scopes;
+
+SELECT is(
+  (
+    SELECT client_name || ':' || array_to_string(scopes, ',')
+    FROM public.oauth_client_scopes
+    WHERE user_id = '70000000-0000-4000-8000-000000000001'
+      AND client_id = 'client_chatgpt_1'
+  ),
+  'ChatGPT Desktop:read',
+  'browser session can upsert (conflict update) its own oauth_client_scopes'
+);
+
+INSERT INTO public.user_profiles (user_id, nickname)
+VALUES (
+  '70000000-0000-4000-8000-000000000001',
+  'OAuth User Updated'
+)
+ON CONFLICT (user_id) DO UPDATE
+SET
+  user_id = EXCLUDED.user_id,
+  nickname = EXCLUDED.nickname;
+
+SELECT is(
+  (
+    SELECT nickname
+    FROM public.user_profiles
+    WHERE user_id = '70000000-0000-4000-8000-000000000001'
+  ),
+  'OAuth User Updated',
+  'browser session can upsert its own user_profiles row'
 );
 
 SELECT is(

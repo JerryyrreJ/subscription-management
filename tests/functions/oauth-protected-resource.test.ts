@@ -24,11 +24,13 @@ test('OAuth protected resource metadata serves root and /api/mcp paths with Supa
     resource: string;
     resource_name: string;
     authorization_servers: string[];
+    scopes_supported: string[];
     bearer_methods_supported: string[];
   };
   assert.equal(rootJson.resource, 'https://steadyrenew.com/api/mcp');
   assert.equal(rootJson.resource_name, 'SteadyRenew');
   assert.deepEqual(rootJson.authorization_servers, ['https://exampleproj.supabase.co/auth/v1']);
+  assert.deepEqual(rootJson.scopes_supported, ['openid', 'email', 'profile', 'offline_access']);
   assert.deepEqual(rootJson.bearer_methods_supported, ['header']);
 
   // RFC 9728 path-specific lookup (`/.well-known/oauth-protected-resource/api/mcp`)

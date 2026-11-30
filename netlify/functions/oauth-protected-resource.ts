@@ -99,7 +99,7 @@ export const createOAuthProtectedResourceHandler = (
       resource: `${origin}/api/mcp`,
       resource_name: 'SteadyRenew',
       authorization_servers: [authorizationServer],
-      scopes_supported: ['openid', 'email', 'profile'],
+      scopes_supported: ['openid', 'email', 'profile', 'offline_access'],
       bearer_methods_supported: ['header'],
       resource_documentation: `${origin}/docs/en/user-guide/agent-setup`,
     };
