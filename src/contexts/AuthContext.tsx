@@ -6,17 +6,51 @@ import { config } from '../lib/config'
 import { setRememberMe, isRememberMeEnabled, clearRememberMe, shouldAttemptAutoRestore, refreshRememberMeTimestamp } from '../utils/rememberMe'
 import { resolveUserProfileNickname } from '../utils/userProfile'
 import { deleteAccount as requestAccountDeletion } from '../services/accountService'
+import {
+ buildAppAuthRedirectUrl,
+ classifySignUpOutcome,
+ cleanAuthCallbackUrl,
+ extractEmailOtpCallbackParams,
+ resolveAuthErrorCode,
+ shouldHydrateCrossTabSession,
+} from '../utils/authFlow'
 
 type OAuthProvider = 'github' | 'google'
 
-interface AuthContextType {
+export interface SignUpResult {
+ data: {
+  user: User | null
+  session: Session | null
+ }
+ error: AuthError | null
+ requiresEmailConfirmation: boolean
+ errorCode: string | null
+}
+
+export interface SignInResult {
+ data: {
+  user: User | null
+  session: Session | null
+ }
+ error: AuthError | null
+ requiresEmailConfirmation: boolean
+ errorCode: string | null
+}
+
+export interface ResendSignupConfirmationResult {
+ error: AuthError | null
+ errorCode: string | null
+}
+
+export interface AuthContextType {
  user: User | null
  userProfile: UserProfile | null
  session: Session | null
  loading: boolean
  passwordRecoveryPending: boolean
- signUp: (email: string, password: string, nickname?: string) => Promise<{ error: AuthError | null }>
- signIn: (email: string, password: string, rememberMe?: boolean) => Promise<{ error: AuthError | null }>
+ signUp: (email: string, password: string, nickname?: string) => Promise<SignUpResult>
+ signIn: (email: string, password: string, rememberMe?: boolean) => Promise<SignInResult>
+ resendSignupConfirmation: (email: string) => Promise<ResendSignupConfirmationResult>
  signInWithOAuth: (provider: OAuthProvider) => Promise<{ error: AuthError | null }>
  signInWithPasskey: (rememberMe?: boolean) => Promise<{ error: Error | null }>
  registerPasskey: () => Promise<{ data: PasskeyMetadata | null; error: Error | null }>
@@ -35,6 +69,7 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
+const verifiedOtpTokenHashes = new Set<string>()
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
  const [user, setUser] = useState<User | null>(null)
@@ -43,6 +78,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
  const [loading, setLoading] = useState(true)
  const [passwordRecoveryPending, setPasswordRecoveryPending] = useState(false)
  const hasCleanedAuthUrlRef = useRef(false)
+ const hydratingAccessTokenRef = useRef<string | null>(null)
+
+ const getAppAuthRedirectUrl = useCallback(() => {
+  if (typeof window === 'undefined') {
+   return undefined
+  }
+
+  return buildAppAuthRedirectUrl({
+   origin: window.location.origin,
+   search: window.location.search,
+   storage: window.sessionStorage,
+  })
+ }, [])
 
  const getPasswordRecoveryRedirectUrl = useCallback(() => {
   if (typeof window === 'undefined') {
@@ -66,53 +114,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    url.hash.includes('type=recovery')
  }, [])
 
- const hasAuthParamsInUrl = useCallback(() => {
-  if (typeof window === 'undefined') {
-   return false
-  }
-
-  const url = new URL(window.location.href)
-  return url.hash.includes('access_token') ||
-   url.hash.includes('refresh_token') ||
-   url.hash.includes('type=recovery') ||
-   url.searchParams.has('code')
- }, [])
-
- // 清理URL中的敏感认证参数
- const cleanUrlFromAuthParams = useCallback(() => {
-  if (typeof window === 'undefined') {
-   return
-  }
-
-  const url = new URL(window.location.href)
-  if (!hasAuthParamsInUrl()) {
-   return
-  }
-
-  console.log('🔒 Cleaning sensitive auth parameters from URL for security')
-
-  // 记录安全事件（不记录实际token值）
-  const authParamsFound = []
-  if (url.hash.includes('access_token')) authParamsFound.push('access_token')
-  if (url.hash.includes('refresh_token')) authParamsFound.push('refresh_token')
-  if (url.hash.includes('type=recovery')) authParamsFound.push('type=recovery')
-  if (url.searchParams.has('code')) authParamsFound.push('code')
-
-  console.log(`🔒 Security: Found and cleaning auth params: ${authParamsFound.join(', ')}`)
-
-  if (url.hash.includes('access_token')) {
-   url.hash = ''
-  }
-
-  url.searchParams.delete('code')
-  url.searchParams.delete('state')
-
-  // 使用replaceState避免在浏览器历史中留下包含token的URL
-  window.history.replaceState({}, document.title, url.pathname + url.search)
-
-  console.log('✅ Security: URL cleaned successfully')
- }, [hasAuthParamsInUrl])
-
  const cleanPasswordRecoveryUrl = useCallback(() => {
   if (typeof window === 'undefined') {
    return
@@ -123,15 +124,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   window.history.replaceState({}, document.title, url.pathname + url.search)
  }, [])
 
- const cleanAuthUrlAfterSessionEstablished = useCallback((nextSession: Session | null, source: 'getSession' | 'authStateChange' | 'passwordRecovery') => {
-  if (!nextSession?.user || hasCleanedAuthUrlRef.current || !hasAuthParamsInUrl()) {
+ const cleanAuthUrlAfterSessionEstablished = useCallback((nextSession: Session | null, source: 'getSession' | 'authStateChange' | 'passwordRecovery' | 'verifyOtp') => {
+  if (!nextSession?.user || hasCleanedAuthUrlRef.current || typeof window === 'undefined') {
+   return
+  }
+
+  const cleaned = cleanAuthCallbackUrl(window.location.href)
+  if (!cleaned) {
    return
   }
 
   console.log(`🔒 Cleaning auth URL after session established via ${source}`)
-  cleanUrlFromAuthParams()
+  if (cleaned.foundParams.length > 0) {
+   console.log(`🔒 Security: Found and cleaning auth params: ${cleaned.foundParams.join(', ')}`)
+  }
+
+  // 使用replaceState避免在浏览器历史中留下包含token的URL
+  window.history.replaceState({}, document.title, cleaned.targetUrl)
   hasCleanedAuthUrlRef.current = true
- }, [cleanUrlFromAuthParams, hasAuthParamsInUrl])
+
+  console.log('✅ Security: URL cleaned successfully')
+ }, [])
 
  // 安全检查函数
  const performSecurityChecks = (session: Session | null) => {
@@ -222,17 +235,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
  }
 
  const authClient = supabase
+ let isMounted = true
 
  // 添加超时保护，防止无限加载
  const loadingTimeout = setTimeout(() => {
  console.warn('Authentication initialization timeout, setting loading to false')
- setLoading(false)
+ if (isMounted) {
+  setLoading(false)
+ }
  }, 2000) // 2秒超时，认证本身应该很快
 
  // 获取初始session
  const getSession = async () => {
  try {
+ const otpCallback = typeof window !== 'undefined'
+  ? extractEmailOtpCallbackParams(window.location.href)
+  : null
+
+ if (otpCallback && !verifiedOtpTokenHashes.has(otpCallback.tokenHash)) {
+  verifiedOtpTokenHashes.add(otpCallback.tokenHash)
+  const { data: verifyData, error: verifyError } = await authClient.auth.verifyOtp({
+   token_hash: otpCallback.tokenHash,
+   type: otpCallback.type,
+  })
+  if (!isMounted) {
+   return
+  }
+  if (verifyError) {
+   console.error('Error verifying email callback token:', verifyError)
+  } else if (verifyData.session) {
+   if (otpCallback.type === 'recovery') {
+    setPasswordRecoveryPending(true)
+   }
+   cleanAuthUrlAfterSessionEstablished(verifyData.session, 'verifyOtp')
+  }
+ }
+
  const { data: { session }, error } = await authClient.auth.getSession()
+ if (!isMounted) {
+  return
+ }
 
  if (error) {
  console.error('Error getting session:', error)
@@ -241,6 +283,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
  console.log('Attempting to refresh session for remembered user...')
  try {
  const { data: refreshData, error: refreshError } = await authClient.auth.refreshSession()
+ if (!isMounted) {
+  return
+ }
  if (!refreshError && refreshData.session) {
  setSession(refreshData.session)
  setUser(refreshData.session.user)
@@ -278,13 +323,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
  }
  } catch (error) {
  console.error('Unexpected error during session initialization:', error)
- setSession(null)
- setUser(null)
- setUserProfile(null)
+ if (isMounted) {
+  setSession(null)
+  setUser(null)
+  setUserProfile(null)
+ }
  } finally {
  // 无论如何都要设置loading为false
  clearTimeout(loadingTimeout)
- setLoading(false)
+ if (isMounted) {
+  setLoading(false)
+ }
  }
  }
 
@@ -296,6 +345,68 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
  console.log('Auth state changed:', event, session?.user?.email)
 
   try {
+  // 执行安全检查
+  const isSecure = performSecurityChecks(session)
+  if (session?.user && !isSecure) {
+  console.error('❌ Security: Session failed security checks, signing out')
+  await authClient.auth.signOut()
+  return
+  }
+
+  // When rememberMe is disabled, tokens live in per-tab sessionStorage.
+  // If another tab confirms an email or signs in and broadcasts SIGNED_IN,
+  // hydrate this tab's sessionStorage before updating React state so RLS queries carry a JWT.
+  if (
+   session?.user &&
+   session.access_token &&
+   session.refresh_token &&
+   (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') &&
+   typeof authClient.auth.setSession === 'function'
+  ) {
+   const { data: { session: storedSession } } = await authClient.auth.getSession()
+   if (!isMounted) {
+    return
+   }
+
+   if (
+    shouldHydrateCrossTabSession({
+     event,
+     rememberMeEnabled: isRememberMeEnabled(),
+     incomingAccessToken: session.access_token,
+     incomingRefreshToken: session.refresh_token,
+     incomingUserId: session.user.id,
+     storedAccessToken: storedSession?.access_token ?? null,
+     storedUserId: storedSession?.user?.id ?? null,
+    })
+   ) {
+    if (hydratingAccessTokenRef.current === session.access_token) {
+     return
+    }
+    const { access_token, refresh_token } = session
+    hydratingAccessTokenRef.current = access_token
+    setTimeout(() => {
+     if (!isMounted) {
+      return
+     }
+     void authClient.auth
+      .setSession({ access_token, refresh_token })
+      .catch(hydrateError => {
+       console.warn('Failed to hydrate cross-tab session:', hydrateError)
+      })
+      .finally(() => {
+       if (hydratingAccessTokenRef.current === access_token) {
+        hydratingAccessTokenRef.current = null
+       }
+      })
+    }, 0)
+    return
+   }
+  }
+
+  if (!isMounted) {
+   return
+  }
+
   if (event === 'PASSWORD_RECOVERY') {
   setPasswordRecoveryPending(true)
   cleanAuthUrlAfterSessionEstablished(session, 'passwordRecovery')
@@ -305,14 +416,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   cleanAuthUrlAfterSessionEstablished(session, 'authStateChange')
   refreshRememberMeTimestamp()
   }
-
-  // 执行安全检查
- const isSecure = performSecurityChecks(session)
- if (session?.user && !isSecure) {
- console.error('❌ Security: Session failed security checks, signing out')
- await authClient.auth.signOut()
- return
- }
 
  setSession(session)
  setUser(session?.user ?? null)
@@ -331,36 +434,66 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
  console.error('Error during auth state change:', error)
  } finally {
  // 确保总是设置loading为false，但不清除超时，因为这是状态变化回调
- setLoading(false)
+ if (isMounted) {
+  setLoading(false)
+ }
  }
  }
  )
 
  return () => {
+ isMounted = false
  subscription.unsubscribe()
  clearTimeout(loadingTimeout)
  }
  }, [cleanAuthUrlAfterSessionEstablished, fetchUserProfile, hasPasswordRecoveryMarkerInUrl])
 
- const signUp = async (email: string, password: string, nickname?: string) => {
+ const signUp = async (email: string, password: string, nickname?: string): Promise<SignUpResult> => {
  if (!supabase) {
  throw new Error('Authentication not available')
  }
  setPasswordRecoveryPending(false)
+
+ const normalizedEmail = email.trim()
+ const emailRedirectTo = getAppAuthRedirectUrl()
  const result = await supabase.auth.signUp({
- email,
+ email: normalizedEmail,
  password,
  options: {
- emailRedirectTo: new URL('/app', window.location.origin).toString(),
+ ...(emailRedirectTo ? { emailRedirectTo } : {}),
  data: {
- nickname: nickname || 'User'
+ nickname: nickname?.trim() || 'User'
  }
  }
  })
- return result
+
+ const outcome = classifySignUpOutcome({
+  user: result.data?.user ?? null,
+  session: result.data?.session ?? null,
+  error: result.error,
+ })
+
+ if (!result.error && outcome.alreadyRegistered) {
+  return {
+   data: { user: null, session: null },
+   error: new AuthError('User already registered', 400, 'user_already_exists'),
+   requiresEmailConfirmation: false,
+   errorCode: 'user_already_exists',
+  }
  }
 
- const signIn = async (email: string, password: string, rememberMe?: boolean) => {
+ return {
+  data: {
+   user: result.data?.user ?? null,
+   session: result.data?.session ?? null,
+  },
+  error: result.error,
+  requiresEmailConfirmation: outcome.requiresEmailConfirmation,
+  errorCode: outcome.errorCode,
+ }
+ }
+
+ const signIn = async (email: string, password: string, rememberMe?: boolean): Promise<SignInResult> => {
  if (!supabase) {
  throw new Error('Authentication not available')
  }
@@ -369,8 +502,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
  // 设置记住登录状态
  setRememberMe(rememberMe || false)
 
- const result = await supabase.auth.signInWithPassword({ email, password })
- return result
+ const result = await supabase.auth.signInWithPassword({
+  email: email.trim(),
+  password,
+ })
+ const errorCode = resolveAuthErrorCode(result.error)
+
+ return {
+  data: {
+   user: result.data?.user ?? null,
+   session: result.data?.session ?? null,
+  },
+  error: result.error,
+  requiresEmailConfirmation: errorCode === 'email_not_confirmed',
+  errorCode,
+ }
+ }
+
+ const resendSignupConfirmation = async (email: string): Promise<ResendSignupConfirmationResult> => {
+ if (!supabase) {
+ throw new Error('Authentication not available')
+ }
+
+ const normalizedEmail = email.trim()
+ const emailRedirectTo = getAppAuthRedirectUrl()
+ const { error } = await supabase.auth.resend({
+  type: 'signup',
+  email: normalizedEmail,
+  options: emailRedirectTo ? { emailRedirectTo } : undefined,
+ })
+
+ return {
+  error,
+  errorCode: resolveAuthErrorCode(error),
+ }
  }
 
  const signInWithOAuth = async (provider: OAuthProvider) => {
@@ -379,11 +544,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
  }
  setPasswordRecoveryPending(false)
 
+ const redirectTo = getAppAuthRedirectUrl()
  const result = await supabase.auth.signInWithOAuth({
  provider,
- options: {
- redirectTo: new URL('/app', window.location.origin).toString()
- }
+ options: redirectTo ? { redirectTo } : undefined
  })
  return result
  }
@@ -585,6 +749,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
  passwordRecoveryPending,
  signUp,
  signIn,
+ resendSignupConfirmation,
  signInWithOAuth,
  signInWithPasskey,
  registerPasskey,

@@ -2,14 +2,35 @@ import { useEffect } from 'react';
 import { App } from './App';
 import { DeveloperApiModal } from './components/DeveloperApiModal';
 import { OAuthConsentPage } from './components/oauth/OAuthConsentPage';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import {
   buildOAuthConsentUrl,
-  consumePendingOAuthAuthorizationId,
+  clearPendingOAuthAuthorizationId,
   isOAuthConsentPath,
 } from './utils/oauthConsent';
+import { resolvePendingOAuthAuthorizationId } from './utils/authFlow';
 import './i18n';
 import './styles/settings.css';
+
+function PendingOAuthRedirect({ disabled }: { disabled: boolean }) {
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (disabled || loading || !user) {
+      return;
+    }
+    const pendingAuthorizationId = resolvePendingOAuthAuthorizationId({
+      search: window.location.search,
+      storage: window.sessionStorage,
+    });
+    if (pendingAuthorizationId) {
+      clearPendingOAuthAuthorizationId(window.sessionStorage);
+      window.location.replace(buildOAuthConsentUrl(window.location.origin, pendingAuthorizationId));
+    }
+  }, [disabled, loading, user]);
+
+  return null;
+}
 
 export default function Application() {
   const onConsentRoute = isOAuthConsentPath(window.location.pathname);
@@ -17,18 +38,9 @@ export default function Application() {
     import.meta.env.DEV &&
     new URLSearchParams(window.location.search).get('preview_mcp_settings') === '1';
 
-  useEffect(() => {
-    if (onConsentRoute || onDevSettingsPreview) {
-      return;
-    }
-    const pendingAuthorizationId = consumePendingOAuthAuthorizationId(window.sessionStorage);
-    if (pendingAuthorizationId) {
-      window.location.replace(buildOAuthConsentUrl(window.location.origin, pendingAuthorizationId));
-    }
-  }, [onConsentRoute, onDevSettingsPreview]);
-
   return (
     <AuthProvider>
+      <PendingOAuthRedirect disabled={onConsentRoute || onDevSettingsPreview} />
       {onConsentRoute ? (
         <OAuthConsentPage />
       ) : onDevSettingsPreview ? (
