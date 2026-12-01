@@ -1,15 +1,348 @@
 /* Account surfaces use the same palette and geometry as the dashboard. */
-.agent-setup-card { display: flex; flex-direction: column; gap: 16px; border-color: var(--settings-accent) !important; }
-.agent-setup-icon { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: var(--settings-accent-soft); color: var(--settings-accent); }
-.agent-setup-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--settings-accent); }
-.agent-setup-steps { display: flex; flex-wrap: wrap; gap: 12px 20px; padding: 14px 0; border-block: 1px solid var(--app-border); }
-.agent-setup-steps li { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--app-secondary); }
-.agent-setup-steps li span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--settings-accent-soft); color: var(--settings-accent); font-size: 10px; font-weight: 600; }
-.agent-mode-option { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid var(--app-border); border-radius: 8px; font-size: 12px; color: var(--app-secondary); cursor: pointer; }
-.agent-mode-option:has(input:checked) { border-color: var(--settings-accent); background: var(--settings-accent-soft); color: var(--settings-accent); }
-.agent-mode-option input { accent-color: var(--settings-accent); }
-.agent-setup-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 14px; border-top: 1px solid var(--app-border); font-size: 12px; color: var(--app-secondary); }
-.agent-setup-footer :is(a, button):hover { color: var(--settings-accent); text-decoration: underline; }
+.mcp-surface {
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-surface);
+  overflow: hidden;
+}
+.mcp-endpoint-bar {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-control);
+  overflow: hidden;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-endpoint-bar:focus-within,
+.mcp-endpoint-bar:hover {
+  border-color: var(--app-border-hover);
+}
+.mcp-endpoint-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  margin: 4px;
+  padding: 0 12px;
+  flex-shrink: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-endpoint-copy:hover {
+  background: var(--app-hover);
+  border-color: var(--app-border-hover);
+}
+.mcp-endpoint-copy:active {
+  transform: scale(0.98);
+}
+.mcp-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  height: 36px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-control);
+}
+.mcp-segmented-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-muted);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-segmented-option:hover {
+  color: var(--app-ink);
+}
+.mcp-segmented-option:has(input:checked) {
+  background: var(--app-surface);
+  color: var(--app-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+.dark .mcp-segmented-option:has(input:checked) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+.mcp-segmented-option:has(input:focus-visible) {
+  outline: 2px solid var(--settings-accent);
+  outline-offset: 1px;
+}
+.mcp-action-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #2f7150;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-action-primary:hover:not(:disabled) {
+  background: #245c40;
+}
+.mcp-action-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.mcp-action-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mcp-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-surface);
+  color: var(--app-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-action-secondary:hover:not(:disabled) {
+  background: var(--app-control);
+  border-color: var(--app-border-hover);
+  color: var(--app-ink);
+}
+.mcp-action-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.mcp-action-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mcp-text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--app-secondary);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-text-action:hover:not(:disabled),
+.mcp-text-action[aria-expanded="true"] {
+  background: var(--app-control);
+  color: var(--app-ink);
+}
+.mcp-text-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mcp-input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 13px;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-verify-input {
+  width: 192px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 12px;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-verify-input::placeholder {
+  color: var(--app-muted);
+}
+.mcp-verify-input:focus {
+  outline: none;
+  border-color: var(--settings-accent);
+}
+@media (max-width: 639px) {
+  .mcp-verify-input {
+    flex: 1;
+    width: auto;
+  }
+}
+.mcp-input::placeholder {
+  color: var(--app-muted);
+}
+.mcp-input:focus {
+  outline: none;
+  border-color: var(--settings-accent);
+}
+.mcp-input:disabled {
+  background: var(--app-control);
+  color: var(--app-muted);
+  cursor: not-allowed;
+}
+.mcp-select {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: var(--app-control);
+  color: var(--app-ink);
+  font-size: 12px;
+  font-weight: 400;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-select:hover:not(:disabled) {
+  border-color: var(--app-border-hover);
+}
+.mcp-select:focus-visible {
+  outline: 2px solid var(--settings-accent);
+  outline-offset: 2px;
+}
+.mcp-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.mcp-danger-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-muted);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-danger-text:hover:not(:disabled) {
+  background: rgb(192 66 66 / 10%);
+  color: #c04242;
+}
+.dark .mcp-danger-text:hover:not(:disabled) {
+  background: rgb(229 72 77 / 14%);
+  color: #e98d8d;
+}
+.mcp-danger-text:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mcp-danger-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: #c04242;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mcp-danger-confirm:hover:not(:disabled) {
+  background: #a53535;
+}
+.mcp-danger-confirm:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.mcp-danger-confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.agent-setup-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--app-border);
+  font-size: 12px;
+  color: var(--app-muted);
+}
+.agent-setup-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--app-secondary);
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.agent-setup-footer a:hover {
+  color: var(--app-ink);
+}
+.oauth-consent-sheet {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+.dark .oauth-consent-sheet {
+  box-shadow: none;
+}
+.oauth-scope-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 24px;
+  background: var(--app-surface);
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.oauth-scope-option + .oauth-scope-option {
+  border-top: 1px solid var(--app-border);
+}
+.oauth-scope-option:hover {
+  background: var(--app-control);
+}
+.oauth-scope-option[data-selected="true"] {
+  background: var(--settings-accent-soft);
+}
+.oauth-scope-option input[type="radio"] {
+  margin-top: 3px;
+  accent-color: var(--settings-accent);
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mcp-endpoint-bar,
+  .mcp-endpoint-copy,
+  .mcp-segmented-option,
+  .mcp-action-primary,
+  .mcp-action-secondary,
+  .mcp-text-action,
+  .mcp-input,
+  .mcp-verify-input,
+  .mcp-select,
+  .mcp-danger-text,
+  .mcp-danger-confirm,
+  .agent-setup-footer a,
+  .oauth-scope-option {
+    transition: none;
+  }
+}
 :root {
   --settings-accent: #24704d;
   --settings-accent-soft: #eaf2eb;

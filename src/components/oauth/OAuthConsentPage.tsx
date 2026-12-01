@@ -1,16 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowLeftRight,
-  Check,
-  Eye,
-  Globe,
-  Loader2,
-  LogOut,
-  PlugZap,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowLeft, Globe, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { setStoredLocale } from '../../utils/locale';
@@ -192,116 +181,61 @@ export function OAuthConsentPage() {
     setAuthModalOpen(true);
   };
 
+  const clientInitial = details?.client.name?.trim().charAt(0).toUpperCase() || 'A';
+
   return (
     <div
-      className="min-h-[100dvh] flex flex-col justify-between px-4 py-4 sm:py-5"
-      style={{
-        background:
-          'radial-gradient(circle at 50% 0%, var(--settings-accent-soft) 0%, transparent 52%), var(--app-canvas)',
-      }}
+      className="min-h-[100dvh] flex flex-col px-4 py-6 sm:py-8"
+      style={{ background: 'var(--app-canvas)' }}
     >
       <header
-        className={`w-full max-w-lg mx-auto flex items-center justify-between gap-3 transition-opacity duration-150 ${authModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+        className={`w-full max-w-[440px] mx-auto flex items-center justify-between gap-4 transition-opacity duration-150 ${authModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
         aria-hidden={authModalOpen}
       >
         <a
           href="/app"
-          className="inline-flex items-center gap-2 text-sm font-semibold app-theme-text-primary hover:opacity-80 transition-opacity"
+          className="inline-flex items-center gap-2 text-sm font-medium app-theme-text-primary hover:opacity-80 transition-opacity"
         >
-          <span
-            className="w-7 h-7 rounded-lg grid place-items-center text-xs font-bold tracking-tight"
-            style={{
-              background: 'var(--settings-accent-soft)',
-              color: 'var(--settings-accent)',
-              border: '1px solid var(--app-border)',
-            }}
-          >
-            SR
-          </span>
+          <img src="/icon.png" alt="" width="24" height="24" className="w-6 h-6 rounded-md" />
           <span>SteadyRenew</span>
         </a>
 
         <button
           type="button"
           onClick={toggleLanguage}
-          className="settings-button !min-h-[32px] !py-1 !px-2.5 !text-xs"
+          className="mcp-text-action !h-8 !text-xs"
         >
-          <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+          <Globe size={16} strokeWidth={1.5} aria-hidden="true" />
           <span>{isChinese ? 'English' : '中文'}</span>
         </button>
       </header>
 
       <main
-        className={`w-full max-w-lg mx-auto my-3 transition-opacity duration-150 ${authModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+        className={`w-full max-w-[440px] mx-auto my-auto py-6 transition-opacity duration-150 ${authModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
         aria-hidden={authModalOpen}
       >
-        <div
-          className="rounded-2xl p-5 sm:p-6 shadow-sm"
-          style={{
-            background: 'var(--app-surface)',
-            border: '1px solid var(--app-border)',
-          }}
-        >
-          {/* Connection handshake header */}
-          <div className="flex items-center justify-center gap-2.5 mb-3.5">
-            <div
-              className="w-10 h-10 rounded-xl grid place-items-center overflow-hidden"
-              style={{
-                background: 'var(--app-control)',
-                border: '1px solid var(--app-border)',
-                color: 'var(--app-secondary)',
-              }}
-            >
-              {details?.client.logoUri && /^https:\/\//i.test(details.client.logoUri) ? (
-                <img
-                  src={details.client.logoUri}
-                  alt={details.client.name}
-                  className="w-6 h-6 object-contain"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <PlugZap className="w-4 h-4" aria-hidden="true" />
-              )}
-            </div>
-            <div className="flex items-center gap-1.5" style={{ color: 'var(--settings-accent)' }}>
-              <span className="w-4 h-px" style={{ background: 'var(--app-border)' }} />
-              <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="w-4 h-px" style={{ background: 'var(--app-border)' }} />
-            </div>
-            <div
-              className="w-10 h-10 rounded-xl grid place-items-center"
-              style={{
-                background: 'var(--settings-accent-soft)',
-                color: 'var(--settings-accent)',
-                border: '1px solid var(--app-border)',
-              }}
-            >
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-            </div>
-          </div>
-
-          <p className="agent-setup-eyebrow text-center mb-1.5">{t('developerApi:consentEyebrow')}</p>
-
+        <div className="oauth-consent-sheet overflow-hidden">
           {!authorizationId ? (
-            <div className="text-center space-y-4">
-              <h1 className="text-xl font-semibold app-theme-text-primary">
-                {t('developerApi:consentMissingIdTitle')}
-              </h1>
-              <p className="text-sm app-theme-text-muted leading-relaxed">
-                {t('developerApi:consentMissingIdDesc')}
-              </p>
-              <div className="pt-2">
-                <a href="/app" className="settings-button inline-flex">
-                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                  {t('developerApi:consentBackToApp')}
-                </a>
+            <div className="p-6 space-y-4">
+              <div className="space-y-2">
+                <h1 className="text-lg font-medium app-theme-text-primary">
+                  {t('developerApi:consentMissingIdTitle')}
+                </h1>
+                <p className="text-sm app-theme-text-muted leading-relaxed">
+                  {t('developerApi:consentMissingIdDesc')}
+                </p>
               </div>
+              <a href="/app" className="mcp-action-secondary inline-flex">
+                <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+                <span>{t('developerApi:consentBackToApp')}</span>
+              </a>
             </div>
           ) : !isDevPreview && (authLoading || (user && loadingDetails && !details)) ? (
-            <div className="py-8 text-center space-y-3" role="status">
+            <div className="p-8 flex items-center justify-center gap-3" role="status">
               <Loader2
-                className="w-6 h-6 animate-spin mx-auto"
-                style={{ color: 'var(--settings-accent)' }}
+                size={16}
+                strokeWidth={1.5}
+                className="animate-spin app-theme-text-muted"
                 aria-hidden="true"
               />
               <p className="text-sm app-theme-text-secondary">
@@ -309,275 +243,232 @@ export function OAuthConsentPage() {
               </p>
             </div>
           ) : !effectiveUser ? (
-            <div className="text-center space-y-4">
-              <h1 className="text-xl font-semibold app-theme-text-primary">
-                {t('developerApi:consentSignInTitle')}
-              </h1>
-              <p className="text-sm app-theme-text-muted leading-relaxed">
-                {t('developerApi:consentSignInDescription')}
-              </p>
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => setAuthModalOpen(true)}
-                  className="settings-button-primary w-full"
-                >
-                  {t('developerApi:consentSignInButton')}
-                </button>
+            <div className="p-6 space-y-5">
+              <div className="space-y-2">
+                <h1 className="text-lg font-medium app-theme-text-primary">
+                  {t('developerApi:consentSignInTitle')}
+                </h1>
+                <p className="text-sm app-theme-text-muted leading-relaxed">
+                  {t('developerApi:consentSignInDescription')}
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="mcp-action-primary !h-10 w-full"
+              >
+                {t('developerApi:consentSignInButton')}
+              </button>
             </div>
           ) : errorKind !== 'none' && !details ? (
-            <div className="text-center space-y-4">
-              <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-300 grid place-items-center mx-auto">
-                <AlertCircle className="w-5 h-5" aria-hidden="true" />
+            <div className="p-6 space-y-4">
+              <div className="space-y-2">
+                <h1 className="text-lg font-medium app-theme-text-primary">
+                  {errorKind === 'server_disabled'
+                    ? t('developerApi:consentServerDisabledTitle')
+                    : t('developerApi:consentErrorTitle')}
+                </h1>
+                <p className="text-sm app-theme-text-muted leading-relaxed">
+                  {errorKind === 'server_disabled'
+                    ? t('developerApi:consentServerDisabledDesc')
+                    : errorMessage}
+                </p>
               </div>
-              <h1 className="text-xl font-semibold app-theme-text-primary">
-                {errorKind === 'server_disabled'
-                  ? t('developerApi:consentServerDisabledTitle')
-                  : t('developerApi:consentErrorTitle')}
-              </h1>
-              <p className="text-sm app-theme-text-muted leading-relaxed">
-                {errorKind === 'server_disabled'
-                  ? t('developerApi:consentServerDisabledDesc')
-                  : errorMessage}
-              </p>
-              <div className="pt-2">
-                <a href="/app" className="settings-button inline-flex">
-                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                  {t('developerApi:consentBackToApp')}
-                </a>
-              </div>
+              <a href="/app" className="mcp-action-secondary inline-flex">
+                <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+                <span>{t('developerApi:consentBackToApp')}</span>
+              </a>
             </div>
           ) : details ? (
-            <div className="space-y-3.5">
-              <div className="text-center">
-                <h1 className="text-lg sm:text-xl font-semibold app-theme-text-primary leading-snug text-balance">
+            <div className="divide-y divide-[var(--app-border)]">
+              {/* Header */}
+              <div className="p-6 flex items-center gap-3">
+                <div
+                  className="w-9 h-9 rounded-lg grid place-items-center shrink-0 overflow-hidden text-sm font-medium"
+                  style={{
+                    background: 'var(--app-control)',
+                    border: '1px solid var(--app-border)',
+                    color: 'var(--app-ink)',
+                  }}
+                  aria-hidden="true"
+                >
+                  {details.client.logoUri && /^https:\/\//i.test(details.client.logoUri) ? (
+                    <img
+                      src={details.client.logoUri}
+                      alt=""
+                      className="w-5 h-5 object-contain"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    clientInitial
+                  )}
+                </div>
+                <h1 className="text-lg font-medium leading-snug tracking-[-0.015em] app-theme-text-primary">
                   {t('developerApi:consentTitle', { client: details.client.name })}
                 </h1>
-                <p className="text-xs sm:text-sm app-theme-text-muted mt-1.5 leading-relaxed text-balance">
-                  {t('developerApi:consentSubtitle')}
-                </p>
-                {details.client.uri && (
-                  <p className="text-[11px] font-mono app-theme-text-muted mt-1 truncate">
-                    {details.client.uri}
-                  </p>
-                )}
               </div>
 
-              {/* Active account strip */}
-              <div className="settings-inset px-3 py-2 flex items-center justify-between gap-3 text-xs">
-                <div className="min-w-0 flex items-center gap-2">
-                  <span className="app-theme-text-muted shrink-0">
+              {/* Manifest rows — flat hairline layout, zero nested cards */}
+              <dl className="px-6 py-4 space-y-3 text-xs">
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="app-theme-text-muted shrink-0">
                     {t('developerApi:consentSignedInAs')}
-                  </span>
-                  <span className="font-medium app-theme-text-primary truncate">
-                    {effectiveUser.email || effectiveUser.id}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void handleSwitchAccount()}
-                  disabled={Boolean(submittingAction)}
-                  className="shrink-0 inline-flex items-center gap-1 app-theme-text-secondary hover:underline disabled:opacity-50"
-                >
-                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                  {t('developerApi:consentSwitchAccount')}
-                </button>
-              </div>
-
-              {/* Verified redirect destination (cannot be spoofed by DCR client metadata) */}
-              {redirectTarget && (
-                <div className="settings-inset px-3 py-2.5 space-y-1 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="app-theme-text-muted shrink-0">
-                      {t('developerApi:consentRedirectLabel')}
+                  </dt>
+                  <dd className="flex items-center gap-2 min-w-0">
+                    <span className="font-medium app-theme-text-primary truncate">
+                      {effectiveUser.email || effectiveUser.id}
                     </span>
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      {redirectTarget.kind === 'custom_scheme' && (
-                        <span
-                          className="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0"
-                          style={{
-                            background: 'var(--settings-accent-soft)',
-                            color: 'var(--settings-accent)',
-                          }}
-                        >
-                          {t('developerApi:consentRedirectCustomSchemeBadge')}
-                        </span>
-                      )}
-                      {redirectTarget.kind === 'loopback' && (
-                        <span
-                          className="px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0"
-                          style={{
-                            background: 'var(--app-control)',
-                            color: 'var(--app-secondary)',
-                          }}
-                        >
-                          {t('developerApi:consentRedirectLoopbackBadge')}
-                        </span>
-                      )}
-                      <code
-                        className="font-mono font-medium app-theme-text-primary truncate"
-                        title={details.redirectUri}
-                      >
-                        {redirectTarget.displayTarget}
-                      </code>
-                    </span>
-                  </div>
-                  <p className="text-[11px] app-theme-text-muted leading-relaxed">
-                    {t('developerApi:consentRedirectUnverifiedHint')}
-                  </p>
-                </div>
-              )}
-
-              {/* Scope selection cards */}
-              <fieldset className="space-y-2" disabled={Boolean(submittingAction)}>
-                <legend className="text-xs font-semibold uppercase tracking-wider app-theme-text-muted mb-1.5">
-                  {t('developerApi:consentPermissionHeading')}
-                </legend>
-
-                {(
-                  [
-                    {
-                      value: 'write' as const,
-                      title: t('developerApi:consentReadWriteTitle'),
-                      desc: t('developerApi:consentReadWriteDesc'),
-                      icon: PlugZap,
-                    },
-                    {
-                      value: 'read' as const,
-                      title: t('developerApi:consentReadOnlyTitle'),
-                      desc: t('developerApi:consentReadOnlyDesc'),
-                      icon: Eye,
-                    },
-                  ]
-                ).map(option => {
-                  const selected = accessMode === option.value;
-                  const Icon = option.icon;
-                  return (
-                    <label
-                      key={option.value}
-                      className="flex items-start gap-2.5 p-3 rounded-xl cursor-pointer transition-colors"
-                      style={{
-                        border: `1px solid ${selected ? 'var(--settings-accent)' : 'var(--app-border)'}`,
-                        background: selected ? 'var(--settings-accent-soft)' : 'var(--app-surface)',
-                      }}
+                    <button
+                      type="button"
+                      onClick={() => void handleSwitchAccount()}
+                      disabled={Boolean(submittingAction)}
+                      className="mcp-text-action !h-6 !px-1.5 !text-xs shrink-0"
                     >
-                      <input
-                        type="radio"
-                        name="oauth-consent-scope"
-                        value={option.value}
-                        checked={selected}
-                        onChange={() => setAccessMode(option.value)}
-                        className="mt-0.5"
-                        style={{ accentColor: 'var(--settings-accent)' }}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <Icon
-                            className="w-3.5 h-3.5 shrink-0"
-                            style={{ color: selected ? 'var(--settings-accent)' : 'var(--app-muted)' }}
-                            aria-hidden="true"
-                          />
-                          <span className="text-sm font-medium app-theme-text-primary">
+                      {t('developerApi:consentSwitchAccount')}
+                    </button>
+                  </dd>
+                </div>
+
+                {redirectTarget && (
+                  <div className="space-y-1">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="app-theme-text-muted shrink-0">
+                        {t('developerApi:consentRedirectLabel')}
+                      </dt>
+                      <dd className="flex items-center gap-2 min-w-0">
+                        {redirectTarget.kind === 'custom_scheme' && (
+                          <span className="font-mono text-xs app-theme-text-muted shrink-0">
+                            {t('developerApi:consentRedirectCustomSchemeBadge')}
+                          </span>
+                        )}
+                        {redirectTarget.kind === 'loopback' && (
+                          <span className="font-mono text-xs app-theme-text-muted shrink-0">
+                            {t('developerApi:consentRedirectLoopbackBadge')}
+                          </span>
+                        )}
+                        <code
+                          className="font-mono text-[13px] font-medium app-theme-text-primary truncate"
+                          title={details.redirectUri}
+                        >
+                          {redirectTarget.displayTarget}
+                        </code>
+                      </dd>
+                    </div>
+                    <p className="text-xs app-theme-text-muted leading-relaxed">
+                      {t('developerApi:consentRedirectUnverifiedHint')}
+                    </p>
+                  </div>
+                )}
+              </dl>
+
+              {/* Permission scope — flush hairline rows inside the sheet, zero nested boxes */}
+              <div className="pt-4">
+                <p id="oauth-consent-scope-heading" className="px-6 pb-2 text-xs app-theme-text-muted">
+                  {t('developerApi:consentPermissionHeading')}
+                </p>
+
+                <fieldset
+                  aria-labelledby="oauth-consent-scope-heading"
+                  disabled={Boolean(submittingAction)}
+                >
+                  {(
+                    [
+                      {
+                        value: 'write' as const,
+                        title: t('developerApi:consentReadWriteTitle'),
+                        desc: t('developerApi:consentReadWriteDesc'),
+                      },
+                      {
+                        value: 'read' as const,
+                        title: t('developerApi:consentReadOnlyTitle'),
+                        desc: t('developerApi:consentReadOnlyDesc'),
+                      },
+                    ]
+                  ).map(option => {
+                    const selected = accessMode === option.value;
+                    return (
+                      <label
+                        key={option.value}
+                        className="oauth-scope-option"
+                        data-selected={selected}
+                      >
+                        <input
+                          type="radio"
+                          name="oauth-consent-scope"
+                          value={option.value}
+                          checked={selected}
+                          onChange={() => setAccessMode(option.value)}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium app-theme-text-primary">
                             {option.title}
                           </span>
+                          <p className="text-xs app-theme-text-secondary mt-0.5 leading-relaxed">
+                            {option.desc}
+                          </p>
                         </div>
-                        <p className="text-xs app-theme-text-secondary mt-0.5 leading-relaxed">
-                          {option.desc}
-                        </p>
-                      </div>
-                    </label>
-                  );
-                })}
-              </fieldset>
-
-              {/* Explicit security boundaries */}
-              <div
-                className="rounded-xl px-3 py-2.5 space-y-1 text-xs"
-                style={{
-                  background: 'var(--app-control)',
-                  border: '1px solid var(--app-border)',
-                }}
-              >
-                <p className="font-semibold app-theme-text-primary">
-                  {t('developerApi:consentBoundariesTitle')}
-                </p>
-                <ul className="space-y-1 app-theme-text-secondary">
-                  <li className="flex items-start gap-2">
-                    <Check
-                      className="w-3.5 h-3.5 mt-0.5 shrink-0"
-                      style={{ color: 'var(--settings-accent)' }}
-                      aria-hidden="true"
-                    />
-                    <span>{t('developerApi:consentBoundaryBark')}</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check
-                      className="w-3.5 h-3.5 mt-0.5 shrink-0"
-                      style={{ color: 'var(--settings-accent)' }}
-                      aria-hidden="true"
-                    />
-                    <span>{t('developerApi:consentBoundaryBilling')}</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check
-                      className="w-3.5 h-3.5 mt-0.5 shrink-0"
-                      style={{ color: 'var(--settings-accent)' }}
-                      aria-hidden="true"
-                    />
-                    <span>{t('developerApi:consentBoundaryRevoke')}</span>
-                  </li>
-                </ul>
+                      </label>
+                    );
+                  })}
+                </fieldset>
               </div>
 
-              {errorMessage && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 dark:border-red-500/20 dark:bg-red-500/10 p-3 text-xs text-red-700 dark:text-red-300"
-                >
-                  {errorMessage}
-                </div>
-              )}
+              {/* Boundaries + primary actions */}
+              <div className="px-6 py-5 space-y-4">
+                <ul className="space-y-1 text-xs app-theme-text-muted leading-relaxed">
+                  <li>– {t('developerApi:consentBoundaryBark')}</li>
+                  <li>– {t('developerApi:consentBoundaryBilling')}</li>
+                  <li>– {t('developerApi:consentBoundaryRevoke')}</li>
+                </ul>
 
-              <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => void handleDeny()}
-                  disabled={Boolean(submittingAction)}
-                  className="settings-button sm:flex-1"
-                >
-                  {submittingAction === 'deny' && (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  )}
-                  {submittingAction === 'deny'
-                    ? t('developerApi:consentDenying')
-                    : t('developerApi:consentDeny')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleApprove()}
-                  disabled={Boolean(submittingAction) || !redirectTarget || redirectTarget.kind === 'invalid'}
-                  className="settings-button-primary sm:flex-1"
-                >
-                  {submittingAction === 'approve' && (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  )}
-                  {submittingAction === 'approve'
-                    ? t('developerApi:consentApproving')
-                    : t('developerApi:consentApprove')}
-                </button>
+                {errorMessage && (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-[#c04242]/30 bg-[#c04242]/8 px-3 py-2 text-xs text-[#c04242] dark:text-[#e98d8d]"
+                  >
+                    {errorMessage}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => void handleDeny()}
+                    disabled={Boolean(submittingAction)}
+                    className="mcp-action-secondary !h-10"
+                  >
+                    {submittingAction === 'deny' && (
+                      <Loader2 size={16} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
+                    )}
+                    <span>
+                      {submittingAction === 'deny'
+                        ? t('developerApi:consentDenying')
+                        : t('developerApi:consentDeny')}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleApprove()}
+                    disabled={
+                      Boolean(submittingAction) || !redirectTarget || redirectTarget.kind === 'invalid'
+                    }
+                    className="mcp-action-primary !h-10"
+                  >
+                    {submittingAction === 'approve' && (
+                      <Loader2 size={16} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
+                    )}
+                    <span>
+                      {submittingAction === 'approve'
+                        ? t('developerApi:consentApproving')
+                        : t('developerApi:consentApprove')}
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
           ) : null}
         </div>
       </main>
-
-      <footer
-        className={`w-full max-w-lg mx-auto text-center text-xs app-theme-text-muted transition-opacity duration-150 ${authModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
-        aria-hidden={authModalOpen}
-      >
-        <p>{t('developerApi:agentCloudOnly')}</p>
-      </footer>
 
       <AuthModal
         isOpen={authModalOpen}
