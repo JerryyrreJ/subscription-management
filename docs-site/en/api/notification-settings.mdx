@@ -21,6 +21,8 @@ This endpoint is intentionally narrow:
 
 Configure Bark once in the web app under **Settings → Notifications**. See the [reminders guide](/en/user-guide/reminders). After that, agents can toggle the global switch and advance window here. Per-subscription reminder toggles stay on subscription records as `notificationEnabled`.
 
+`daysBefore` controls the account default. [Multiple lead times for one subscription](/en/user-guide/reminders) are configured in the app, not through this endpoint.
+
 ## Get settings
 
 `GET /api/v1/notification-settings`

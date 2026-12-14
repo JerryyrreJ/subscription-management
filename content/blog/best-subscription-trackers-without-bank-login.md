@@ -5,7 +5,7 @@ slug: best-subscription-trackers-without-bank-login
 description: "Compare spreadsheets, mobile apps, self-hosted tools, and browser subscription trackers without Plaid or bank logins—free or $9 one-time, multi-currency, and renewal alerts."
 summary: "If you have under 10 single-currency subscriptions, a private Google Sheet plus calendar alerts is still the best free choice. Once date rollover, mixed currencies (USD/EUR/CNY/JPY), or trial reminders become annoying, choose between an iPhone-only manual app (Bobby), self-hosted Docker software (Wallos), or a browser-first tracker with optional cloud sync and one-time pricing (SteadyRenew, $0 Free / $9 once)."
 date: 2026-09-21
-updated: 2026-11-20
+updated: 2026-12-14
 status: published
 lang: en
 cluster: no-bank-alternatives
@@ -58,14 +58,15 @@ Instead of typing thirty bills into a new tool on day one, test it with **three 
 [SteadyRenew](https://steadyrenew.com/app) is built around keeping manual entry fast enough that you actually maintain it, without asking for bank logins or charging a recurring fee:
 
 - **Starts locally with zero account:** Open `/app` and save records directly in your browser. Create a free account only if you want cloud sync across devices, Bark push reminders, AI draft capture, or API/MCP access.
+- **Check what renews next:** Switch between 7 and 30 days under **Upcoming charges**. Each billing currency has its own total. Check **Needs attention** for trial deadlines, expiring offers and cancellations to verify with the provider.
 - **Less typing via one-line or screenshot drafts:** Instead of filling six fields by hand, open **AI Assist**, type a line like `Cursor Pro $20 monthly, renews on the 18th`, or upload a receipt screenshot. It prepares a draft for you to verify before saving (the pasted text or screenshot is sent once for extraction and never stored or logged).
 
-![SteadyRenew AI Assistant modal showing one-line subscription entry and screenshot upload without bank linking](/blog/ai-capture-en.png "AI Assist turns a one-line note or billing screenshot into a reviewable draft—no Plaid or card feed required")
+![SteadyRenew AI Assistant modal showing one-line subscription entry and screenshot upload without bank linking](/blog/ai-capture-en.png "Sample input in AI Assist. Review the draft before saving.")
 
 - **Honest Free vs. one-time $9 Premium split:** Free (`$0`) covers unlimited subscriptions, multi-currency totals across 10 currencies, cloud sync, Bark reminders, free JSON import/export, 10 AI captures/month, and full REST API & MCP access. Premium is a single **$9 USD one-time payment** for 300 AI captures/month, advanced spending reports, and print-ready A4 PDF reports.
-- **Query from your AI tools when you want:** On the Free plan, **Settings → API & MCP** lets you connect Claude, ChatGPT, or Cursor to your own ledger (starting with a read-only key) to ask what renews this month—see the [MCP client setup guide](https://steadyrenew.com/blog/manage-subscriptions-with-mcp/).
+- **Query from your AI tools when you want:** On the Free plan, **Settings → API & MCP** lets you connect Claude, ChatGPT, or Cursor to your cloud records (start with read-only access) to ask what renews this month—see the [MCP client setup guide](https://steadyrenew.com/blog/manage-subscriptions-with-mcp/).
 
-![SteadyRenew Settings API & MCP panel for connecting Claude, ChatGPT, or Cursor to your subscription list](/blog/mcp-settings-en.png "Settings → API & MCP lets you copy agent setup instructions or manual client configs right from the Free tier")
+![SteadyRenew Settings API & MCP panel for connecting Claude, ChatGPT, or Cursor to your subscription list](/blog/mcp-settings-en.png "Settings → API & MCP → Manual setup shows the remote endpoint. Both Free and Premium include access.")
 
 Clear boundaries: SteadyRenew does **not** connect to banks, scan credit-card feeds, cancel subscriptions on your behalf, or negotiate bills.
 

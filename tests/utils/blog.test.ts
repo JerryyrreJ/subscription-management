@@ -176,8 +176,8 @@ test('public blog files list app and posts under the canonical host', () => {
   assert.match(zhArticle, /property="og:title" content="微信\/支付宝\/Apple\/Google 自动扣费怎么关？入口速查 · SteadyRenew"/);
   assert.match(zhArticle, /name="twitter:title" content="微信\/支付宝\/Apple\/Google 自动扣费怎么关？入口速查 · SteadyRenew"/);
   assert.match(zhArticle, /name="twitter:card" content="summary_large_image"/);
-  assert.match(zhArticle, /name="twitter:image" content="https:\/\/steadyrenew\.com\/product-zh-CN-light\.jpg"/);
-  assert.match(article, /name="twitter:image" content="https:\/\/steadyrenew\.com\/product-en-light\.jpg"/);
+  assert.match(zhArticle, /name="twitter:image" content="https:\/\/steadyrenew\.com\/share-zh-CN\.jpg"/);
+  assert.match(article, /name="twitter:image" content="https:\/\/steadyrenew\.com\/share-en\.jpg"/);
   assert.match(zhArticle, /<h1>自动扣费在哪里看、怎么关？微信 \/ 支付宝 \/ Apple \/ Google 入口速查（2026）<\/h1>/);
   assert.match(zhArticle, /"headline":"自动扣费在哪里看、怎么关？微信 \/ 支付宝 \/ Apple \/ Google 入口速查（2026）"/);
   assert.match(zhArticle, /"@type":"Person","name":"Jerry Lu","url":"https:\/\/github\.com\/JerryyrreJ"/);
@@ -214,8 +214,8 @@ test('public blog files list app and posts under the canonical host', () => {
   assert.doesNotMatch(article, /hreflang=/);
 
   assert.match(sitemap, /<loc>https:\/\/steadyrenew.com\/<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/steadyrenew.com\/blog\/<\/loc>\s*<lastmod>2026-11-25<\/lastmod>/);
-  assert.match(sitemap, /<loc>https:\/\/steadyrenew.com\/zh\/blog\/<\/loc>\s*<lastmod>2026-11-20<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/steadyrenew.com\/blog\/<\/loc>\s*<lastmod>2026-12-14<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/steadyrenew.com\/zh\/blog\/<\/loc>\s*<lastmod>2026-12-14<\/lastmod>/);
   assert.match(
     sitemap,
     /<loc>https:\/\/steadyrenew.com\/blog\/how-to-do-a-subscription-audit\/<\/loc>\s*<lastmod>2026-11-25<\/lastmod>/

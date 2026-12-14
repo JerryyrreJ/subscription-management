@@ -13,13 +13,15 @@ SteadyRenew 通过开源 iOS 推送工具 [Bark](https://apps.apple.com/app/bark
 
 - Bark 推送 URL（自动解析服务器地址与 device key）。
 - 全局提醒开关（`enabled`）与提前提醒天数（`1`、`3`、`7` 或 `14` 天）。
-- 单条订阅的提醒开关（`notificationEnabled`）。
+- 在订阅编辑页设置单项提醒开关（`notificationEnabled`）及可选的 `renewalPlan.reminderDays`。单项时间会覆盖全局时间，可选 `30`、`14`、`7`、`3`、`2`、`1` 和 `0`（当天）。
 
 ## 触发规则与免费试用处理
 
 - 仅当订阅状态为 **`active`** 且开启了 `notificationEnabled: true` 时才会发送推送；**`paused`**（已暂停）和 **`cancelled`**（已取消）的订阅始终跳过。
 - **常规周期订阅**：在评估提醒窗口前会自动把已过期的 `nextPaymentDate` 推进到当前计费周期。
 - **免费试用（`isTrial: true`）**：按一次性的 `trialEndsOn`（试用到期 / 首次扣款日）触发试用到期专属文案提醒，方便及时退订或保留；到期后不会自动顺延。
+
+- 最晚取消日、优惠到期日与扣款日使用相同的提醒时间。同一订阅当天的多个事件会合并成一条推送。未同步的本地记录无法触发定时提醒。
 
 ## 必需服务与环境变量
 
@@ -31,13 +33,10 @@ SteadyRenew 通过开源 iOS 推送工具 [Bark](https://apps.apple.com/app/bark
 
 通知配置表、防重发送锁与免费试用字段包含在 `supabase/migrations/` 中（核心迁移包括 `20260615000100_baseline.sql`、`20260615000200_harden_existing_schema.sql` 与 `20260916000100_subscription_trials.sql`）。
 
+部署支持续费计划的前端和定时函数前，先应用 `20261214044632_subscription_renewal_plan.sql`。新增的 `renewal_plan` 列可为空，未配置计划的旧记录仍沿用全局提醒时间。
+
 ## 定时函数与本地测试
 
 定时任务位于 `netlify/functions/send-scheduled-notifications.ts`，会按每位用户的 `timeZone` 计算即将到期的订阅、发送对应语言的 Bark 推送、记录发送历史并通过发送锁防止重复推送。
 
-本地测试命令：
-
-```bash
-npm run test:notifications
-npm run dev:full
-```
+本地验证可运行 `npm run test:functions`，测试使用模拟发送器。另一个集成脚本 `npm run test:notifications` 可能向已配置设备发送真实通知。

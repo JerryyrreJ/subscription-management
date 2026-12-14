@@ -21,6 +21,8 @@ description: "通过开放 API 读取和更新全局提醒设置，不暴露 Bar
 
 请先在网页端 **设置 → 通知** 配置好 Bark。见[续费提醒指南](/zh-CN/user-guide/reminders)。之后 Agent 可以通过本接口开关全局提醒、修改提前天数。单个订阅的提醒开关仍使用订阅上的 `notificationEnabled`。
 
+`daysBefore` 只设置账号默认值。要为某个订阅[设置多个提醒时间](/zh-CN/user-guide/reminders)，请在网页端编辑订阅。
+
 ## 读取设置
 
 `GET /api/v1/notification-settings`

@@ -13,13 +13,15 @@ Signed-in users configure Bark in **Settings → Notifications** (see the end-us
 
 - Bark push URL (server URL + device key).
 - Global reminder switch (`enabled`) and lead time (`1`, `3`, `7`, or `14` days ahead).
-- Per-subscription reminder toggle (`notificationEnabled`).
+- The subscription editor controls the individual switch (`notificationEnabled`) and optional `renewalPlan.reminderDays`. A nonempty selection replaces the global lead time for this record. Choices are `30`, `14`, `7`, `3`, `2`, `1` and `0` (the event day).
 
 ## Eligibility & free-trial rules
 
 - Only **`active`** subscriptions with `notificationEnabled: true` trigger scheduled pushes; **`paused`** and **`cancelled`** subscriptions are always skipped.
 - **Standard recurring subscriptions** automatically roll overdue `nextPaymentDate` values forward to the current billing cycle before checking the reminder window.
 - **Free trials (`isTrial: true`)** use their one-shot `trialEndsOn` / first-charge date and send trial-ending copy so users can cancel or keep the plan in time. Once `trialEndsOn` passes, it is never auto-advanced.
+
+- Cancellation deadlines and offer end dates use the same lead times as charge dates. One subscription produces at most one combined push per day. Browser-only data is not available to the scheduler.
 
 ## Required hosted services & variables
 
@@ -31,13 +33,10 @@ Signed-in users configure Bark in **Settings → Notifications** (see the end-us
 
 Notification tables, delivery locks, and trial columns are managed via `supabase/migrations/` (notably `20260615000100_baseline.sql`, `20260615000200_harden_existing_schema.sql`, and `20260916000100_subscription_trials.sql`).
 
+Apply `20261214044632_subscription_renewal_plan.sql` before deploying the renewal-aware app and worker. The optional `renewal_plan` column preserves existing default behavior for records without a plan.
+
 ## Scheduled function & local testing
 
 The scheduled worker lives at `netlify/functions/send-scheduled-notifications.ts`. It evaluates eligible renewals in each user's configured `timeZone`, sends localized Bark notifications, records delivery history, and acquires delivery locks to prevent duplicate sends.
 
-Test locally with:
-
-```bash
-npm run test:notifications
-npm run dev:full
-```
+For a local check, run `npm run test:functions` with the included fake sender. The separate `npm run test:notifications` integration script can send real notifications to configured devices.

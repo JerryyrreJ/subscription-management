@@ -8,6 +8,8 @@ All public English guides are maintained in [`docs-site/en/`](../../docs-site/en
 
 - [Introduction](../../docs-site/en/index.mdx)
 - [User guide overview](../../docs-site/en/user-guide/overview.mdx)
+- [Upcoming charges and cancellations](../../docs-site/en/user-guide/renewals.mdx)
+- [Bark reminder setup](../../docs-site/en/user-guide/reminders.mdx)
 - [Connect your agent (MCP & API)](../../docs-site/en/user-guide/agent-setup.mdx)
 - [Getting started (self-hosting)](../../docs-site/en/getting-started.mdx)
 - [Configuration](../../docs-site/en/configuration.mdx)

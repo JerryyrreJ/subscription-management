@@ -5,30 +5,27 @@ description: "通过远程 Streamable HTTP MCP、本地单文件 stdio MCP 或 R
 
 # 连接 Agent
 
-## 三步完成连接
+## 连接远程助手
 
-<Steps>
-  <Step title="创建 Developer API Key">
-    登录网页端，打开 **设置 → API 与 MCP**，为你的助手创建一个专用密钥：
-    需要增删改查订阅时选择 **读写**；仅用于查询与支出分析时选择 **仅读取**。
-    完整的 `subm_…` 密钥只展示一次，且**不会自动过期**（除非手动撤销）。
-  </Step>
-  <Step title="复制给 Agent（或复制手动配置片段）">
-    选择 **MCP · 推荐** 或 **仅使用 API**，点击 **复制给 Agent**。
-    默认提示词不包含密钥；刚创建密钥后，也可以勾选 **在本次复制中附带新建密钥** 粘贴给你信任的 Agent。
-    如果你想手动写入客户端配置文件，展开同一卡片下方的 **手动配置客户端** 即可直接复制 Claude Code、Claude Desktop、Cursor 和 Codex 的配置片段。
-  </Step>
-  <Step title="验证连接">
-    让 Agent 列出你的订阅以验证连通性（只读查询，不会写入测试垃圾数据；空列表同样代表连接成功）。
-    你也可以在 **设置 → API 与 MCP** 页脚直接点击 **测试 API 连接** 校验新密钥或已保存的密钥——测试成功后会立即刷新该密钥的**最近使用**时间。
-  </Step>
-</Steps>
+1. 登录并打开**设置 → API & MCP**。展开**手动配置**，复制**远程 MCP 地址**。
+2. 在客户端的 MCP 设置里添加该地址。支持 OAuth 的客户端会打开授权页，核对应用名、回调域名和权限再授权。这条路径不需要另外创建 API Key。
+3. 请助手列出订阅。只能读取已同步的记录。如果云端还没有订阅，返回空列表也表示连接成功。
+
+<Frame caption="示例账号已展开手动配置。">
+  <img src="/images/guides/connect-agent-zh-CN.png" alt="API 与 MCP 设置，显示远程地址和提示词选项。" />
+</Frame>
+
+## 使用配置提示词或密钥
+
+- **复制配置提示词**会生成给助手的接入说明。可先在**手动配置**中选择 **MCP** 或 **REST API**，再点**预览提示词**。分享提示词时请勿附带密钥。
+- 本地 stdio 客户端或脚本可以[创建专用 API Key](/zh-CN/user-guide/developer-api-keys)。只需要查询报表时选**只读**。密钥完整显示时，立即保存到私密位置。
+- 验证密钥时，展开**手动配置**，在测试框粘贴密钥并点**测试连接**。这会更新密钥的最近使用时间。
 
 连接成功后，可以直接用自然语言提问或操作：
 
 - *“未来 14 天有哪些订阅或免费试用要到期？”*
 - *“按币种和分类汇总我每月的订阅支出。”*
-- *“帮我添加 ChatGPT Plus，每月 \$20，下次续费 2026-07-17。”*（使用读写密钥时，Agent 会先总结变更并请你确认。）
+- *“帮我添加 ChatGPT Plus，每月 \$20，下次续费 2027-01-17。”*（使用读写密钥时，Agent 会先总结变更并请你确认。）
 - *“删除重复的 Netflix 记录。”*（使用读写密钥时，Agent 会先核对准确名称与 `id`。）
 
 ## 三种接入方式怎么选
@@ -39,13 +36,12 @@ description: "通过远程 Streamable HTTP MCP、本地单文件 stdio MCP 或 R
 | **本地单文件 stdio MCP**（`/downloads/steadyrenew-mcp.mjs`） | Claude Desktop、Cursor 本地 stdio、Codex（`config.toml`）、OpenCode | 下载单个零依赖 `.mjs` 文件（需 Node.js 20+），通过 `node` 与 `SUBSCRIPTION_MANAGER_API_KEY` 启动 |
 | **直接调用 `/api/v1` REST API** | 定时脚本、自建后端、仅支持 HTTP 请求的 Agent | 参考 `/agent/openapi.yaml` 与 `/agent/ai-tools.json` 直接发送 HTTP 请求 |
 
-> [!TIP]
-> **设置 → API 与 MCP** 上的**下载 MCP** 仍提供兼容旧版的独立 npm 包（`/downloads/subscription-manager-mcp.tgz`）。对于绝大多数本地 stdio 客户端，直接下载单文件脚本（`curl -fsSL https://steadyrenew.com/downloads/steadyrenew-mcp.mjs -o ~/.steadyrenew/mcp/steadyrenew-mcp.mjs`）更轻量，也能避免 npm workspace 安装报错。
+展开**手动配置**即可查看客户端示例、单文件脚本和 [MCP 包](https://steadyrenew.com/downloads/subscription-manager-mcp.tgz)。
 
 ## 套餐限额与权限边界
 
 - **配额与有效期限**：Free 与 Premium 账户默认均为最多 **5 个有效密钥**、**每账户每分钟 60 次请求**（多密钥共享），且密钥永不自动过期。
-- **只读密钥感知**：创建时选择**仅读取**会生成 `["read"]` 密钥，**复制给 Agent** 也会自动生成只读引导说明，避免 Agent 尝试写操作。
+- **只读密钥感知**：创建时选择**只读**会生成 `["read"]` 密钥，**复制配置提示词** 也会自动生成只读引导说明，避免 Agent 尝试写操作。
 - **高级版分析工具**：`get_spend_summary` 在所有套餐下均可用；`find_duplicate_subscriptions` 与 `get_optimization_suggestions` 需**终身高级版**（Free 账户返回 `403 premium_required`）。
 - **仅限网页端管理的操作**：删除追踪记录绝不会替你在商户处退订真实扣款；Bark 推送 URL、测试推送、`timeZone`、`locale` 和分类目录管理仍在网页端完成（见[续费提醒指南](/zh-CN/user-guide/reminders)）。
 

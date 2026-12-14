@@ -7,12 +7,12 @@ description: "创建 Developer API Key，并使用 Bearer token 调用开放 API
 
 远程 MCP（`/api/mcp`）与开放 API（`/api/v1/*`）支持双轨认证：
 
-- **OAuth 2.1（推荐远程 MCP 客户端使用）**：面向 ChatGPT 连接器、Claude.ai、Cursor、Claude Code 等客户端，通过 `/.well-known/oauth-protected-resource` 自动发现授权端点，并在 `/oauth/consent` 页面选择授予**读写**或**仅读取**权限；已授权的 AI 应用可在 **设置 → API 与 MCP** 中实时切换权限或一键撤销。
+- **OAuth 2.1（推荐远程 MCP 客户端使用）**：面向 ChatGPT 连接器、Claude.ai、Cursor、Claude Code 等客户端，通过 `/.well-known/oauth-protected-resource` 自动发现授权端点，并在 `/oauth/consent` 页面选择授予**读写**或**只读**权限；已授权的 AI 应用可在 **设置 → API & MCP** 中实时切换权限或一键撤销。
 - **Developer API Key（`subm_…`）**：面向本地 `stdio` 脚本、Codex、定时任务及无界面后端调用。
 
 ## 创建 API Key
 
-在网页端打开 **设置 → API 与 MCP** 创建 API Key。Free 与 Premium 账户默认都最多可同时保留 **5 个有效 API Key**（自托管可通过 `API_MAX_ACTIVE_KEYS` 调整）。
+在网页端打开 **设置 → API & MCP** 创建 API Key。Free 与 Premium 账户默认都最多可同时保留 **5 个有效 API Key**（自托管可通过 `API_MAX_ACTIVE_KEYS` 调整）。
 
 API Key 格式如下：
 
@@ -48,7 +48,7 @@ curl \
 | `read` | 查询和读取订阅；读取通知设置；调用分析与审计端点 |
 | `write` | 包含 `read` 的全部权限，并允许创建、更新、删除订阅以及更新通知设置 |
 
-`read` 权限始终存在。新建 Key 默认同时包含 `read` 与 `write`。如果只用于只读分析 Agent，可在 **设置 → API 与 MCP** 中选择**仅读取**（对应 `"scopes": ["read"]`）。
+`read` 权限始终存在。新建 Key 默认同时包含 `read` 与 `write`。如果只用于只读分析 Agent，可在 **设置 → API & MCP** 中选择**只读**（对应 `"scopes": ["read"]`）。
 
 用只读 Key 执行写操作会返回 `403 insufficient_scope`。此外，重复检测（`/api/v1/analytics/duplicates`）与优化建议（`/api/v1/analytics/optimizations`）需要终身高级版，Free 账户调用会返回 `403 premium_required`。
 

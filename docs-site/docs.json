@@ -51,6 +51,7 @@
                 "pages": [
                   "en/user-guide/overview",
                   "en/user-guide/subscriptions",
+                  "en/user-guide/renewals",
                   "en/user-guide/ai-capture",
                   "en/user-guide/categories",
                   "en/user-guide/currencies",
@@ -128,6 +129,7 @@
                 "pages": [
                   "zh-CN/user-guide/overview",
                   "zh-CN/user-guide/subscriptions",
+                  "zh-CN/user-guide/renewals",
                   "zh-CN/user-guide/ai-capture",
                   "zh-CN/user-guide/categories",
                   "zh-CN/user-guide/currencies",

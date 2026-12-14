@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Bell,
@@ -34,20 +33,34 @@ function Brand() {
 }
 
 function ProductPreview({ c, language, theme }: { c: Copy; language: string; theme: Theme }) {
+  const devices = `/devices-${language}-${theme}`;
+  const views = [['product', c.desktop], ['tablet', 'iPad'], ['phone', c.phone]];
   return (
     <figure className="landing-preview">
-      <a href={`/product-${language}-${theme}.jpg`} target="_blank" rel="noreferrer" aria-label={c.previewZoom}>
+      <a href={`${devices}.jpg`} target="_blank" rel="noreferrer" aria-label={c.previewZoom}>
         <img
           className="landing-product-image"
-          src={`/product-${language}-${theme}.jpg`}
+          src={`${devices}.jpg`}
+          srcSet={`${devices}-small.jpg 1116w, ${devices}.jpg 2232w`}
+          sizes="(max-width: 640px) 100vw, (max-width: 1180px) calc(100vw - 64px), 1116px"
           alt={c.previewAlt}
-          width="1440"
-          height="860"
+          width="2232"
+          height="1116"
           decoding="async"
           {...({ fetchpriority: 'high' } as Record<string, string>)}
         />
       </a>
-      <figcaption>{c.example}</figcaption>
+      <figcaption>
+        <span>{c.example}</span>
+        <span className="landing-screens">
+          {views.map(([device, label]) => (
+            <a key={device} href={`/${device}-${language}-${theme}.jpg`} target="_blank"
+              rel="noreferrer" aria-label={`${c.viewScreen}: ${label}`}>
+              {label}<ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+          ))}
+        </span>
+      </figcaption>
     </figure>
   );
 }
@@ -224,27 +237,15 @@ export default function LandingPage({
           className="landing-hero landing-shell"
           aria-labelledby="hero-title"
         >
-          <p className="landing-eyebrow">
-            <span className="landing-status-dot" />
-            {c.eyebrow}
-          </p>
-          <h1 id="hero-title">
-            {c.headline}
-            <br />
-            <em>{c.accent}</em>
-          </h1>
+          <h1 id="hero-title">{c.headline}</h1>
           <p className="landing-hero-intro">{c.intro}</p>
           <div className="landing-hero-actions">
             <a className="landing-button" href={appUrl}>
               {c.start}
               <ArrowUpRight size={17} />
             </a>
-            <a className="landing-text-link" href="#preview">
-              {c.explore}
-              <ArrowDown size={15} />
-            </a>
+            <span className="landing-reassurance">{c.reassurance}</span>
           </div>
-          <p className="landing-reassurance">{c.reassurance}</p>
         </section>
         <div id="preview" className="landing-shell">
           <ProductPreview c={c} language={language} theme={theme} />

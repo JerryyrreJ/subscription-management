@@ -5,7 +5,7 @@ slug: bark-subscription-renewal-alerts
 description: "表格记了订阅却忘了看？用开源 iPhone 推送工具 Bark 接通服务端定时检测，无需常驻后台，在免费试用和年费订阅扣款前几天准时收到苹果系统弹窗提醒。"
 summary: "Bark 通过苹果官方 APNs 通道把提醒推到 iPhone 锁屏，不需要在手机上常驻订阅软件后台。在 Bark 复制专属推送 URL 后，粘贴到支持定时检测的服务端设置页并把提前量设为 3 天左右，即可在免费试用转正或年费续期前收到系统弹窗。"
 date: 2026-11-15
-updated: 2026-11-20
+updated: 2026-12-14
 status: published
 lang: zh
 cluster: audit-cleanup
@@ -18,15 +18,11 @@ canonical: https://steadyrenew.com/zh/blog/bark-subscription-renewal-alerts/
 
 如果你手里只有三五个重要年费项目，其实**直接建几条 Apple 日历提醒就够了，没必要多装新工具**。但要是你的免费试用、月付 AI 工具和年付软件加起来有十几个，又不想靠会漏推的浏览器弹窗或常驻后台的手机 App，对 iPhone / iPad 用户来说，用开源工具 **Bark** 接服务端定时推送是最轻量的方案。
 
-## 为什么 Bark 比普通网页通知或本地 App 提醒更稳？
+## 关掉网页后，提醒从哪里来？
 
-浏览器本地通知（Web Push）依赖浏览器存活；很多纯本地记账 App 依赖 iOS 后台刷新，几个月不点开就容易被系统冻结通知。
+[SteadyRenew](https://steadyrenew.com/zh/) 每天检查你保存在云端的订阅。到了提醒日期，服务器会向你的 [Bark](https://github.com/Finb/Bark) 地址发送消息，再由苹果推送通知服务（APNs）送到 iPhone。收到通知时，手机上无需打开 SteadyRenew。
 
-[Bark](https://github.com/Finb/Bark) 本质上是一个开源的 **APNs（Apple 推送通知服务）轻量转发通道**：
-
-- **走苹果系统级通道**：推送由苹果服务器直达锁屏，不需要你长期挂着网页或订阅 App。
-- **零额外账号体系**：装好 App 自动生成一条专属推送链接（类似 `https://api.day.app/你的DeviceKey`），没有营销弹窗，也支持用 Docker 自建私有服务端。
-- **服务端按日扫描，不漏推**：把续费日期存在云端后，由定时任务自动检查快到期的订阅，到了你设的提前天数就直接往 Bark 链接发一条提醒。
+如果订阅只存在浏览器里，服务器读不到这些日期。请先登录免费账号、同步需要提醒的订阅，再按下面的步骤设置。
 
 ## 提前几天提醒最合适？
 
@@ -40,20 +36,23 @@ canonical: https://steadyrenew.com/zh/blog/bark-subscription-renewal-alerts/
 
 ## 实操：3 分钟把 Bark 接到 SteadyRenew
 
-[SteadyRenew](https://steadyrenew.com/zh/) 日常本地记账不强制登录；但服务端离线推送需要读取云端记录，因此启用 Bark 前需要先登录免费账号（Free 免费版已包含不限条数云同步与 Bark 提醒，不需要付费升级）。
+**第一步：在 iPhone 上复制 Bark 地址。**
 
-1. **在 iPhone 拿到 Bark 推送地址**
-   - 在 App Store 安装 **Bark**，首次启动允许系统通知。
-   - 打开首页即可看到你的专属推送地址（形如 `https://api.day.app/你的DeviceKey/`，自建服务器则是你自己的 HTTPS 域名），点复制即可。
-2. **在 SteadyRenew 设置页粘贴并测试**
-   - 登录 [SteadyRenew 应用](https://steadyrenew.com/app)，点击右上角头像进入 **设置 → 通知**。
-   - 勾选 **启用 Bark 推送通知**，在 **Bark URL** 输入框粘贴刚才复制的地址——系统会自动识别并显示 `✓ 有效! Server: ... · Device Key: ...`。
-   - 在 **提前提醒我** 下拉框选好默认提前天数（推荐先设 `提前 3 天`），点击 **测试推送** 确认 iPhone 锁屏能在几秒内弹出测试通知，最后点 **保存设置**。
+在 App Store 安装 **Bark**，允许它发送通知。打开首页，复制你的专属推送地址，例如 `https://api.day.app/你的DeviceKey/`。如果你用的是自建服务，复制对应的 HTTPS 地址。
 
-![SteadyRenew 通知设置界面：启用 Bark、自动校验 URL 与 Device Key、设置提前提醒天数并测试推送](/blog/bark-settings-zh.png "设置 → 通知：粘贴 Bark URL 后会自动校验服务器与 Device Key，建议先点「测试推送」确认手机收到弹窗再保存")
+**第二步：在 SteadyRenew 里设置并测试通知。**
 
-3. **只给需要决策的订阅开提醒**
-   - 像宽带、手机套餐这类肯定会续的刚需，可以在单条订阅编辑页单独关掉它的提醒开关，免得提醒多了以后产生疲劳；把推送留给免费试用、随时准备降级的 AI 套餐和贵价年费软件。
+- 登录 [SteadyRenew 应用](https://steadyrenew.com/app)，点右上角头像，进入 **设置 → 通知**。
+- 勾选 **启用 Bark 推送通知**，在 **Bark URL** 里粘贴地址。页面会检查地址格式，显示服务器和 Device Key。
+- 在 **提前提醒我** 里选择默认天数，比如 **提前 3 天**。点 **测试推送**，确认 iPhone 收到通知后，再点 **保存设置**。
+
+![SteadyRenew 通知设置：Bark 地址、提前提醒天数和测试推送按钮](/blog/bark-settings-zh.png "示例地址使用占位符。请在自己的设置页粘贴从 Bark 复制的完整地址。")
+
+**第三步：为不同订阅选择提醒时间。**
+
+打开一条订阅，启用提醒，展开「扣款渠道与截止日」。在「每个日期的提醒时间」里，可以同时选「提前 3 天」和「提前 1 天」，也可以选「跟随全局设置」。
+
+这项设置用于扣款日、最晚取消日和优惠到期日。几个日期碰在一起时，同一项订阅每天最多发一条通知。
 
 ## 两个容易忽略的安全与使用边界
 

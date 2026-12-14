@@ -5,7 +5,7 @@ slug: track-ai-subscriptions-chatgpt-claude-cursor
 description: "Stop paying for overlapping $20 AI plans, forgotten annual upgrades, and silent API auto-reloads. Audit and track ChatGPT, Claude, Cursor, and API tools in one list."
 summary: "AI subscriptions creep up because consumer chat seats ($20/month), temporary $100–$200 coding upgrades, mobile in-app purchases, and API auto-recharge thresholds live on separate billing rails. Audit five billing channels first, disable silent API auto-top-ups, and track fixed seats with pre-renewal alerts in one currency view."
 date: 2026-11-15
-updated: 2026-11-20
+updated: 2026-12-14
 status: published
 lang: en
 cluster: multi-currency-ai
@@ -48,15 +48,15 @@ Keep your tracker clean by drawing a hard line between two categories:
 1. **Calendar renewals & trials (put these in your tracker):** Fixed monthly/yearly AI seats, cloud tiers, and 7-day trials. Set reminders **2–3 days ahead** of trials and **at least 3–7 days ahead** of high-tier monthly seats so you can step down before renewal hits.
 2. **Usage-based API credits (cap these at the provider):** Turn **Auto-recharge** off completely—or set a strict monthly spending limit inside OpenAI, Anthropic, and OpenRouter—so a runaway loop never bills your card silently.
 
-## What a real AI + cloud ledger looks like
+## How to read a mixed-currency forecast
 
-If you only keep three USD AI plans, a simple spreadsheet works fine. Once your list spans a dozen mixed-currency AI tools, hosting accounts, and personal subscriptions, seeing exact renewal urgency and converted totals in one screen makes trim decisions obvious.
+A spreadsheet works well for three monthly plans in one currency. Add an annual password manager and an app-store trial in a second currency, and your average monthly cost can look very different from what you owe this week.
 
-Here is a sample 19-item developer ledger in [SteadyRenew](https://steadyrenew.com/app) mixing USD AI/cloud tools (`Supabase Pro`, `Perplexity Pro`, `Netlify Pro`, `ChatGPT Plus`, `Claude Pro`, `Cursor Pro`) with local-currency services (`CN¥` cloud and media) converted into one `$254.72/month` USD view:
+In this [SteadyRenew](https://steadyrenew.com/app) example, seven paid subscriptions average $74.45 per month. The Apple Music trial is separate. Its first possible charge shows up in the forecast so you can decide whether to keep it.
 
-![SteadyRenew English multi-currency dashboard tracking 19 AI, cloud, and media subscriptions](/blog/ai-dashboard-en.png "Sample ledger: 19 mixed-currency subscriptions converted to USD with renewal countdown badges (Due today / Due in 2 days)")
+![SteadyRenew with three items needing attention and a 7-day forecast in HKD and USD](/blog/ai-dashboard-en.png "Sample data: HK$91.00 and US$35.88 due in seven days, including a possible HK$68.00 first charge. Switch to 30 days to check the rest of the month.")
 
-Why a lightweight browser tracker fits AI-heavy stacks better than a `$10/month` bank-sync app:
+Three ways to keep this list current:
 
 - **No bank login or recurring tracker fee:** Starts locally in your browser on Free (`$0` for unlimited items, multi-currency conversion across 10 currencies, cloud sync, Bark alerts, JSON export, 10 AI captures/month, and API/MCP). Optional Premium is **$9 USD once** for 300 monthly AI captures and print-ready A4 PDF expense reports.
 - **Fast updates when you swap models:** Type `Cursor Pro $20 monthly, renews on the 18th` or upload a Stripe receipt screenshot in **AI Assist** to pre-fill a draft instead of filling forms manually.

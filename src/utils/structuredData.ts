@@ -12,6 +12,8 @@ export const STEADYRENEW_AUTHOR_URL = 'https://github.com/JerryyrreJ';
 const FEATURE_LIST = {
   en: [
     'Manual subscription and free-trial tracking without bank login',
+    '7- and 30-day charge forecasts by billing currency',
+    'Trial, offer and cancellation deadline tracking',
     'Multi-currency monthly and yearly spending totals',
     'Bark push reminders before renewal and trial dates',
     'AI screenshot and short-note draft capture',
@@ -20,6 +22,8 @@ const FEATURE_LIST = {
   ],
   'zh-CN': [
     '无需绑定银行卡的个人订阅与免费试用记录',
+    '按扣款币种查看未来 7 天或 30 天的预计扣款',
+    '记录试用期、优惠到期日和最晚取消日',
     '多币种月度与年度支出自动折算汇总',
     'Bark 续费与免费试用到期前推送提醒',
     '截图与一句话 AI 草稿录入',

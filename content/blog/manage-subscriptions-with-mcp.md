@@ -4,7 +4,7 @@ seoTitle: "Manage Subscriptions with Claude & Cursor (MCP)"
 slug: manage-subscriptions-with-mcp
 description: "Connect Claude, ChatGPT, Cursor, Claude Code, Codex, or another MCP client to your SteadyRenew subscription list via remote Streamable HTTP or local stdio."
 date: 2026-09-17
-updated: 2026-11-12
+updated: 2026-12-14
 status: published
 lang: en
 cluster: mcp-automation
@@ -14,19 +14,19 @@ canonical: https://steadyrenew.com/blog/manage-subscriptions-with-mcp/
 
 Once your recurring bills live in [SteadyRenew](https://steadyrenew.com/app), you do not have to open the web dashboard every time you want to check when a plan renews. You can connect an MCP-compatible assistant (ChatGPT, Claude, Claude Desktop, Claude Code, Cursor, Codex, OpenCode, or your own client) straight to your account and ask plain questions like *"Which subscriptions renew in the next two weeks?"* or *"How much am I spending per month in EUR vs. USD?"*
 
-Under the hood, SteadyRenew supports both a hosted **Streamable HTTP MCP endpoint** (`https://steadyrenew.com/api/mcp`) and a **local stdio MCP server** (`steadyrenew-mcp.mjs`) built on top of the public `/api/v1` REST API. Every tool call authenticates with a Developer API key you generate in your account settings, obeys the same per-minute rate limits, and only touches the subscription records stored in your SteadyRenew ledger.
+The hosted **Streamable HTTP MCP endpoint** supports OAuth 2.1 or an API key. The **local stdio MCP server** uses an API key. Both work with your cloud records. Subscriptions saved only in a browser stay on that device.
 
 ## Before you connect
 
-Make sure you have three things ready:
+Use a signed-in account and a compatible client. You only need a key for some connections:
 
 - **A signed-in [SteadyRenew](https://steadyrenew.com/app) account** with a few subscriptions already entered (if you are starting from zero, run through the [subscription audit checklist](/blog/how-to-do-a-subscription-audit/) first).
-- **A Developer API key (`subm_…`)** created under **Settings → API & MCP**. Copy the full secret when it appears; SteadyRenew stores only a SHA-256 hash and displays the plaintext key once. Keys never expire automatically and remain active until you revoke them.
+- **An API key for local stdio or static-header clients only.** Create one under **Settings → API & MCP**. Store it securely when shown: you cannot view it again, and it stays active until revoked. For an OAuth connection, skip this step.
 - **An MCP client** — either a cloud/CLI client that speaks Streamable HTTP (`https://steadyrenew.com/api/mcp`) or a desktop/CLI client with **Node.js 20+** installed for local stdio. (If you also want push alerts on your phone, set up your Bark URL beforehand in the web app under **Settings → Notifications**, since API keys cannot read or change Bark URLs.)
 
-## Step 1: Pick the right API key scope
+## Step 1: Choose the right permissions
 
-Developer keys authenticate with a standard HTTP header (`Authorization: Bearer subm_…`) and come in two permission levels:
+For remote OAuth, choose **Read only** or **Read & write** when you sign in. For API keys, pick the scope when creating the key:
 
 | Scope | What it allows |
 | --- | --- |
@@ -46,13 +46,13 @@ Responses return `X-RateLimit-*` headers, and `429` responses include `Retry-Aft
 
 ## Step 2: Connect your MCP client
 
-The fastest way to set up any coding agent is inside the web app: open **Settings → API & MCP**, choose whether to embed your newly created key, and click **Copy to Agent**. Paste that onboarding prompt directly into Claude Code, Cursor, Codex, or OpenCode and let the agent wire itself up.
+Open **Settings → API & MCP**. Use **Copy setup prompt** for guided setup or expand **Manual setup** for a URL and client-specific snippets. Leave keys out of shared prompts.
 
 If you prefer manual configuration, pick either **Remote Streamable HTTP** (zero local install) or **Local stdio** (single-file Node script).
 
 ### Option A: Remote Streamable HTTP (no local install)
 
-Point any Streamable HTTP MCP client at `https://steadyrenew.com/api/mcp` with `Authorization: Bearer subm_your_key_here`.
+Copy the **Remote MCP endpoint** (`https://steadyrenew.com/api/mcp`) into your client. If it supports OAuth, sign in and approve the permissions you need. For a client that only accepts an API key, use the Bearer header shown below.
 
 For example, in **Claude Code**:
 
@@ -188,7 +188,7 @@ No. Write tools only edit or delete rows inside your personal tracker. To stop a
 
 ### Should I use the remote `/api/mcp` URL or the local `steadyrenew-mcp.mjs` script?
 
-Use `https://steadyrenew.com/api/mcp` whenever your client supports remote Streamable HTTP MCP with custom Bearer headers (such as Claude Code, Cursor remote MCP, or cloud connectors) — nothing needs to be installed locally. Use `steadyrenew-mcp.mjs` for stdio-only desktop clients like Claude Desktop.
+Use the remote endpoint if your client accepts Streamable HTTP with OAuth or Bearer headers. For clients that require a local stdio process, use the single-file script.
 
 ### Why did `update_notification_settings` reject my Bark URL?
 

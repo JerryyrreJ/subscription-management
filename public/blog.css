@@ -300,6 +300,10 @@ h1 {
 
 .prose { padding-bottom: 56px; }
 
+/* Long endpoint names and inline example keys must not widen the article.
+   Keep code blocks and tables independently scrollable. */
+.prose :is(p, li, h2, h3), .toc a, .post-card { overflow-wrap: anywhere; }
+
 .prose h2 {
   margin-top: 2.2rem;
   font-size: 1.35rem;

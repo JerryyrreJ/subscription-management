@@ -41,45 +41,33 @@ Screenshots use redacted placeholders such as `your_device_key`. They are not re
 
 ## Configure SteadyRenew
 
-1. Sign in to SteadyRenew.
-2. Open **Settings** → **Notifications**.
-3. Select the **Enable Bark push notifications** checkbox.
+1. Sign in and let your subscription list sync. Open your account menu, then **Settings → Notifications**.
+2. Select **Enable Bark push notifications**.
 
-<Frame caption="Settings → Notifications. The orange circle marks the Enable Bark checkbox.">
-  <img
-    src="/images/guides/bark-guide-02-enable.webp"
-    alt="SteadyRenew notification settings with an orange circle around the Enable Bark push notifications checkbox"
-  />
+<Frame caption="Turn on Bark in Notifications.">
+  <img src="/images/guides/bark-enable.png" alt="Notification settings with the Bark checkbox unchecked." />
 </Frame>
 
-4. Paste the complete Bark URL into the **Bark URL** field. Confirm the status shows **Valid**, then tap **Test Push**.
+3. Paste your complete URL in **Bark URL**. Check for **Valid**, then select **Test Push**. Verify that the notification arrives on your device.
+4. Choose how many days before the event to send the default reminder. Select **Save Settings**.
 
-<Frame caption="Paste your Bark URL. The screenshot circles Valid and Test Push. The key is the placeholder `your_device_key`.">
-  <img
-    src="/images/guides/bark-guide-03-paste-url-test.webp"
-    alt="Bark URL field filled with a placeholder your_device_key URL, Valid status circled, and Test Push circled"
-  />
+<Frame caption="Example only. Replace the placeholder URL with the one from your own device.">
+  <img src="/images/guides/bark-url.png" alt="Bark URL validation, a three-day reminder and the Test Push button." />
 </Frame>
 
-5. Confirm the test notification arrives on your iPhone.
+## Choose multiple reminders for one subscription
 
-<Frame caption="Earlier-version iPhone capture: the notification still shows the former Subscription Manager name.">
-  <img
-    src="/images/guides/bark-guide-04-test-received.jpg"
-    alt="iPhone home screen with a Bark test notification from an earlier version that reads This is a test push from Subscription Manager"
-    width="360"
-  />
+1. Open a subscription and choose **Edit**. Enable reminders for that subscription.
+2. Expand **Billing & deadlines**. Select any combination of 30, 14, 7, 3, 2 and 1 days before the event, or **On the day**. Save the record.
+3. To return to the account default, select **Use global timing**.
+
+These choices replace the global lead time for this subscription. They apply to charges, trial endings, cancellation deadlines and expiring offers. Matching events for one subscription share a single notification that day.
+
+<Frame caption="Example: three days before, one day before and on the day.">
+  <img src="/images/product/billing-deadlines.png" alt="The billing form with three reminder offsets selected." width="400" />
 </Frame>
 
-6. Choose how many days before renewal to send the reminder, then select **Save Settings**.
-
-Notification settings are linked to the current account. You must be signed in before saving or testing so that the server can match subscriptions to the correct notification device.
-
-## Per-subscription toggles & free trials
-
-- After enabling Bark globally, you can turn reminders on or off for each subscription (`notificationEnabled`) when adding or editing it. Disabling one subscription does not affect the others.
-- **Paused** and **cancelled** subscriptions are skipped automatically even if their per-subscription notification toggle is still on.
-- **Free trials**: When a subscription is marked as a free trial, SteadyRenew reminds you ahead of its one-shot **trial end / first-charge date** with trial-ending copy so you can cancel or keep it in time. Once that date passes, it does not auto-advance like a recurring renewal date.
+Paused and cancelled records do not receive reminders. A trial ends once and does not renew automatically in SteadyRenew. [Check your cancellation status](/en/user-guide/renewals) before clearing a reminder.
 
 ## Test and troubleshoot
 
@@ -89,6 +77,6 @@ If reminders do not arrive:
 - Confirm that iOS notifications are allowed for Bark, then try an example push from Bark.
 - Confirm that you are signed in and saved the notification settings.
 - Confirm that notifications are enabled for the subscription.
-- Confirm that the next payment date is valid and in the future.
+- Check the event date and time zone. A per-subscription schedule overrides the account default.
 - If you use a self-hosted Bark server, confirm that its URL is publicly reachable.
 - Run **Test Push** again to distinguish a device configuration issue from a scheduled-job issue.

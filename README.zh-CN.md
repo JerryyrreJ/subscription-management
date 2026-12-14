@@ -4,17 +4,15 @@
 
 在线使用：[steadyrenew.com](https://steadyrenew.com) · 打开应用：[steadyrenew.com/app](https://steadyrenew.com/app) · 文档站：[steadyrenew.com/docs](https://steadyrenew.com/docs)
 
-SteadyRenew 是一个本地优先的周期订阅与免费试用管理工具，无需绑定银行账户。支持多币种折算、Bark 推送提醒、AI 自然语言/截图录入、客户端 A4 PDF 报表导出、可选云同步，以及开放 API 与 MCP 助手接入。
+SteadyRenew 帮你查看哪些订阅需要处理、未来 7 天或 30 天会扣多少钱，以及平均每个月花多少。订阅默认保存在浏览器里，不用注册，也不用绑定银行卡。
 
-应用无需注册账号即可使用，数据默认保存在浏览器本地。如需多设备云同步、Passkey 通行密钥登录、终身高级版支付、服务端定时推送或 API/MCP 自动化，可按需配置 Supabase、Stripe、Netlify Functions 与 Bark。
+[![SteadyRenew 首页：待处理事项、按港元和美元分列的预计扣款及月均支出](docs-site/images/product/dashboard-overview-zh-CN.png)](docs-site/images/product/dashboard-tour-zh-CN.mp4)
 
-https://github.com/user-attachments/assets/a7bb1549-0076-4aa8-a8d8-4a6d5ba0e17c
+[观看首页演示](docs-site/images/product/dashboard-tour-zh-CN.mp4) · [手机深色版](docs-site/images/product/dashboard-mobile-zh-CN.png) · [预计扣款与取消续费](docs-site/zh-CN/user-guide/renewals.mdx)
 
-<p align="center"><em>用 AI 助手一句话录入：说清要加的订阅，核对草稿，确认后写入。</em></p>
+**读图示例：** Apple Music 可能在 12 月 17 日扣 HK$68，但最晚取消日是 12 月 16 日，所以「待处理」显示的是 16 日。想退订时，先去扣款平台取消，再回到 SteadyRenew 记录结果。
 
-https://github.com/user-attachments/assets/08f934dc-0460-4085-a0ba-f2d5193de3d1
-
-<p align="center"><em>手动录入订阅：填好表单，保存后即可在仪表盘看到新卡片。</em></p>
+登录后可使用云同步、AI 录入、Bark 提醒和 API & MCP。高级报表和 PDF 导出需要终身高级版。
 
 <p align="center">
   <a href="docs-site/images/product/pdf-report-snapshot.png"><img src="docs-site/images/product/pdf-report-snapshot.png" alt="导出的快照 PDF 报表，包含总额、分类条形图和订阅表格" width="49%" /></a>
@@ -26,16 +24,17 @@ https://github.com/user-attachments/assets/08f934dc-0460-4085-a0ba-f2d5193de3d1
 ## 功能特性
 
 - 记录周期订阅与一次性到期的免费试用（分类、金额、币种、计费周期与续费/试用到期日）
-- 按所选基准货币查看月度和年度总支出
+- 跟进试用结束、优惠到期、最晚取消日和退订确认
+- 按原币种查看未来 7 天或 30 天的每笔预计扣款，按基础币种查看月均支出与预计年支出
 - 支持 CNY、USD、EUR、JPY、GBP、AUD、CAD、CHF、HKD 和 SGD 之间的换算
-- 按名称、金额、续费日期、分类、状态或创建时间排序和筛选订阅
+- 按名称或分类搜索，筛选即将到期的订阅和试用，按价格、名称、分类、到期日或创建日期排序
 - 管理内置分类和自定义分类
 - 使用 AI 录入从文本或截图中提议新增、修改、删除和批量更新
 - 以 JSON 文件导入和导出订阅备份
 - 查看支出报告、分类占比、最高支出订阅和续费分布
 - 在浏览器本地直接导出可打印的 A4 PDF 报表（当前快照与年度报告）
 - 可选启用 Supabase 登录（邮箱密码、OAuth、Passkey 通行密钥）和多设备云同步
-- 可选通过 Bark 推送发送续费与免费试用到期提醒
+- 为各项订阅分别设置多次 Bark 提醒，跟进扣款、试用、最晚取消日和优惠到期日
 - 支持通过远程托管 Streamable HTTP MCP（`/api/mcp`）、单文件本地 stdio MCP（`/downloads/steadyrenew-mcp.mjs`）或 `/api/v1/*` REST API 连接各类 AI 助手
 - 支持桌面端和移动端的浅色/深色模式
 
@@ -89,7 +88,7 @@ npm run test                # 运行工具函数与 SEO/博客测试
 npm run test:functions      # 运行 Netlify Functions 与 Edge Functions 测试
 npm run db:verify           # 重置、lint 并测试本地 Supabase 数据库迁移
 npm run check               # 依次执行 typecheck、lint、测试和构建
-npm run test:notifications  # 测试定时通知逻辑
+npm run test:notifications  # 测试已配置的通知集成（可能发送真实推送）
 ```
 
 ## 配置概览

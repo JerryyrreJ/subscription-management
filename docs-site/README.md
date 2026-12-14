@@ -47,14 +47,19 @@ After deploying, verify both language tabs, CSS/JS asset caching, search, `/docs
 
 ## Refresh product media
 
-`README*.md` and `docs-site/` share `docs-site/images/product/`. After a branding or UI change:
+The root READMEs and both language guides share `images/product/` and `images/guides/`. Capture the app locally with the same synthetic records, fixed clock and sample exchange rates as the landing page. English uses USD and Simplified Chinese uses CNY for the spending summary; upcoming charges stay in the billing currencies.
+
+From the repository root, with Node, the app dependencies and FFmpeg installed:
 
 ```bash
 npx playwright install chromium
-# Capture the public app with synthetic local-only data in an isolated browser (requires FFmpeg).
-CAPTURE_ORIGIN=https://steadyrenew.com node scripts/capture-docs.mjs
-# Render current PDF components and print CSS (requires Poppler).
-npx tsx --tsconfig tsconfig.app.json scripts/render-pdf-previews.ts
+npm run dev -- --host 127.0.0.1
+# In a second terminal, use the port Vite printed:
+CAPTURE_ORIGIN=http://127.0.0.1:5173 node scripts/capture-docs.mjs
+node scripts/capture-docs-settings.mjs
 ```
 
-`capture-docs.mjs` updates `dashboard-overview.png` and `dashboard-tour.mp4` (embedded on `en/index.mdx` and `zh-CN/index.mdx`). Inspect all pages of `/tmp/pdf-report-previews/{snapshot,annual}.pdf` when changing print layout. The iPhone notification photo in the reminders guide (`images/guides/bark-guide-04-test-received.jpg`) is labeled as an earlier-version capture until replaced by a fresh device photo.
+- The first script captures the desktop dashboard, the expanded 30-day charge list, the cancellation check, the billing form, mobile dark mode and the dashboard tour in both languages. The mobile images use a 390 × 844 CSS viewport. It accepts loopback origins only.
+- The settings script renders real components with a synthetic account and a placeholder Bark URL. It runs offline and does not test delivery or OAuth. The iOS Service screenshot is a separate illustration; replace it only with a redacted device capture.
+- Check each dashboard, both videos and the first and last frames before publishing. Do not reuse the retired AI/manual demo clips or legacy device photo as current screenshots.
+- For changes to the print layout, run `npx tsx --tsconfig tsconfig.app.json scripts/render-pdf-previews.ts` with Poppler installed. Inspect all pages of `/tmp/pdf-report-previews/{snapshot,annual}.pdf`. Both PNGs show a first page at the same A4 aspect ratio.

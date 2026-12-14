@@ -4,17 +4,15 @@
 
 Use online: [steadyrenew.com](https://steadyrenew.com) · App: [steadyrenew.com/app](https://steadyrenew.com/app) · Docs: [steadyrenew.com/docs](https://steadyrenew.com/docs)
 
-SteadyRenew is a local-first web app for tracking recurring subscriptions and free trials without linking your bank. It supports multi-currency totals, Bark push reminders, AI-assisted capture, print-ready A4 PDF reports, optional cloud sync, and Developer API & MCP integrations.
+SteadyRenew tracks subscriptions and free trials in your browser. See what needs a decision, what may be charged in the next 7 or 30 days, and how much you spend in a typical month. No bank connection or account is required for local tracking.
 
-The app works without an account by storing data in the browser. Supabase, Stripe, Netlify Functions, and Bark notifications can be configured when you want hosted sync, Passkey sign-in, Lifetime Premium checkout, server-side reminders, or API/MCP automation.
+[![SteadyRenew with three items to review, upcoming HKD and USD charges, and a monthly spending estimate](docs-site/images/product/dashboard-overview.png)](docs-site/images/product/dashboard-tour.mp4)
 
-https://github.com/user-attachments/assets/a7bb1549-0076-4aa8-a8d8-4a6d5ba0e17c
+[Watch the dashboard tour](docs-site/images/product/dashboard-tour.mp4) · [Mobile view in dark mode](docs-site/images/product/dashboard-mobile.png) · [Renewals guide](docs-site/en/user-guide/renewals.mdx)
 
-<p align="center"><em>Add a subscription with AI Assist — type a sentence, review the draft, apply.</em></p>
+**Read the example.** Apple Music could charge HK$68 on December 17. The last day to cancel is December 16, so it appears under **Needs attention** a day earlier. Cancel with your provider, then record the result in SteadyRenew. The app never cancels on your behalf.
 
-https://github.com/user-attachments/assets/08f934dc-0460-4085-a0ba-f2d5193de3d1
-
-<p align="center"><em>Add a subscription manually — fill in the form, save, and see it appear.</em></p>
+Sign in for optional cloud sync, AI Assist, Bark reminders or API & MCP access. Lifetime Premium adds advanced reports and PDF export.
 
 <p align="center">
   <a href="docs-site/images/product/pdf-report-snapshot.png"><img src="docs-site/images/product/pdf-report-snapshot.png" alt="Exported snapshot PDF report with totals, category bars, and a subscription table" width="49%" /></a>
@@ -26,16 +24,17 @@ https://github.com/user-attachments/assets/08f934dc-0460-4085-a0ba-f2d5193de3d1
 ## Features
 
 - Track recurring subscriptions and one-shot free trials with category, amount, currency, billing period, and renewal date
-- View monthly and yearly totals in a selected base currency
+- Track trial endings, offers, cancellation deadlines and provider confirmations
+- See upcoming charges by currency for 7 or 30 days, and compare monthly and annual estimates in a base currency
 - Convert between CNY, USD, EUR, JPY, GBP, AUD, CAD, CHF, HKD, and SGD
-- Sort and filter subscriptions by name, amount, renewal date, category, status, or creation date
+- Search by name or category, filter due dates and trials, or sort by price, name, category, due date or creation date
 - Manage built-in and custom categories
 - Use AI capture to propose creates, updates, deletes, and batch updates from text or screenshots
 - Import and export subscription data as JSON
 - Review spending reports, category breakdowns, top subscriptions, and renewal patterns
 - Export client-side print-ready A4 PDF reports (current snapshot and annual spend)
 - Use optional Supabase authentication (email/password, OAuth, and Passkeys) and multi-device sync
-- Send optional Bark push reminders for upcoming renewals and free-trial endings
+- Choose multiple Bark reminders per subscription for charges, trials, cancellation deadlines and expiring offers
 - Connect AI assistants via hosted Streamable HTTP MCP (`/api/mcp`), single-file local stdio MCP (`/downloads/steadyrenew-mcp.mjs`), or the `/api/v1/*` REST API
 - Use light or dark mode on desktop and mobile
 
@@ -89,7 +88,7 @@ npm run test                # Run utility and SEO/blog tests
 npm run test:functions      # Run Netlify Functions and Edge Function tests
 npm run db:verify           # Reset, lint, and test local Supabase migrations
 npm run check               # Run typecheck, lint, tests, and build
-npm run test:notifications  # Test scheduled notification logic
+npm run test:notifications  # Run the configured notification integration test (may deliver a push)
 ```
 
 ## Configuration

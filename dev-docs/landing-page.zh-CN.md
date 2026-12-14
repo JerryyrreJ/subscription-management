@@ -42,9 +42,23 @@ npm run dev
 
 ## 产品截图与品牌
 
-首页复用 `public/icon.png`，字体、颜色和卡片样式沿用应用。Blog、Docs 入口集中放在页脚。连接图展示 SteadyRenew → MCP → Claude / ChatGPT / Gemini，API 在说明中单独介绍。
+首页复用 `public/icon.png`，保留应用的字体和中性色。导航可进入文档，页脚可打开博客和文档。连接图展示 SteadyRenew → MCP → Claude / ChatGPT / Gemini，API 在说明中单独介绍。
 
-应用界面更新后，启动 `npm run dev`，运行 `node scripts/capture-landing.mjs`。脚本在隔离浏览器中添加四笔示例记录，使用实际页面和控件，生成中英文、深浅色四张截图。可用 `CAPTURE_ORIGIN` 指定本地服务器地址。
+界面变动后，使用 Chromium 重拍真实响应式网页，不在宣传图上手工修改金额或文字。启动本地 Vite，另开终端执行截图脚本：
+
+```bash
+# 占位配置只让本地网页显示 AI 入口；无需项目密钥、登录或联网请求。
+VITE_SUPABASE_URL=https://demo.invalid VITE_SUPABASE_ANON_KEY=capture-only npm run dev
+# 另一个终端
+CAPTURE_COMPONENTS=1 node scripts/capture-landing.mjs
+```
+
+如有需要，用 `CAPTURE_ORIGIN` 指定本地开发地址，`CHROMIUM_PATH` 指定 Chromium。未设置 `CAPTURE_COMPONENTS` 时跳过 AI 弹窗，可对本地构建预览运行。播放预览和所有截图使用 `scripts/sample-subscriptions.mjs` 的八条虚拟记录、固定日期和示例汇率；脚本在隔离浏览器内拦截外部请求，AI 示例只填文字，不提交。
+
+- `public/product-*.jpg`、`tablet-*.jpg`、`phone-*.jpg`：中英文、两种主题的单端原图。电脑为 7 天预测，iPad 为年支出和订阅列表，手机为 30 天预测。
+- `public/devices-*.jpg`：首页三设备合成图和窄屏版本。设备外框由 `scripts/device-stage.mjs` 在截图时绘制，不在首页运行。页面可分别打开原图。
+- `public/share-*.jpg`：中英文 1200 × 630 分享图，供首页、价格页和未另设封面的博客使用。`SoftwareApplication.screenshot` 保留实际桌面原图。
+- `public/blog/`：重新生成两张总览和英文 AI 弹窗；运行 `node scripts/capture-docs-settings.mjs` 后，将 `docs-site/images/guides/bark-url-zh-CN.png` 和 `connect-agent.png` 分别用于 `bark-settings-zh.png` 和 `mcp-settings-en.png`。只用占位设备信息。同步核对文章中的名称、数量、金额与图注。
 
 文档链接基址为 `https://steadyrenew.com/docs`，通过 `VITE_DOCS_URL` 可覆盖；URL 拼接保留 `/docs` 路径。文档由 `netlify/edge-functions/docs-proxy.ts` 在 SPA fallback 之前转发至 `subscriptionmanager.mintlify.site`，保留 `/docs` 前缀、查询参数及 HTTP 方法，对 `/docs/_next/static/*` 等静态资源启用缓存，对 HTML 页面禁用代理缓存（`no-store`）。`/.well-known/vercel/*` 也转发用于域名验证；根路径的其他机器可读文件继续由应用提供。
 

@@ -2,6 +2,8 @@
 
 > SteadyRenew is a personal subscription and free-trial tracker for recurring costs and renewal dates. You add records yourself or from a screenshot; it does not connect to a bank.
 
+The web dashboard lists upcoming charges over 7 or 30 days in the original billing currencies. Paid monthly and annual spending estimates use a selected display currency. Trial end dates, offer expiry and cancellation deadlines appear under Needs attention. Users cancel directly with their billing provider and then confirm the change in SteadyRenew.
+
 Free includes unlimited subscriptions and free trials, cloud sync, Bark renewal reminders, multi-currency totals, JSON import and export, 10 AI captures a month, and Developer API and MCP access (5 active keys, 60 requests/minute). Premium is a one-time $9 USD purchase (not a recurring fee) and raises AI captures to 300 a month, with advanced spending reports, print-ready A4 PDF download, and duplicate/optimization analytics in the API and MCP.
 
 ## Main pages

@@ -1,36 +1,25 @@
 ---
 title: "介绍"
-description: "SteadyRenew 帮你记录周期性订阅、续费日期和支出，支持多币种统计、AI 录入、续费提醒和多设备同步。"
+description: "查看预计扣款、试用和退订截止日，按常用币种估算月均支出和全年费用。"
 ---
 
 # SteadyRenew
 
-SteadyRenew 帮你管理周期性订阅：付了哪些服务、多久续一次费、下次扣款是什么时候、按你选定的币种算下来一共花多少钱。
+打开 [SteadyRenew](https://steadyrenew.com/app) 就能在浏览器里记录订阅，无需注册或绑定银行卡。
 
-数据默认保存在你的浏览器里，不注册账号也能完整使用。需要多设备同步时，登录账号即可开启云端同步。
+**待处理**告诉你哪天之前要做决定，**预计扣款**告诉你哪天可能扣钱。两者可能差一天。比如下图中，Apple Music 可能在 12 月 17 日首次扣款，想取消就要记住 16 日这个截止日。
 
-<Frame caption="使用演示订阅数据的仪表盘概览。">
-  <img
-    src="/images/product/dashboard-overview.png"
-    alt="SteadyRenew 仪表盘，展示支出总额、筛选器和演示订阅卡片"
-  />
+<Frame caption="示例数据。未来 7 天的预计扣款按港元和美元分列。">
+  <img src="/images/product/dashboard-overview-zh-CN.png" alt="Apple Music 最晚取消日是 12 月 16 日，12 月 17 日可能扣款 HK$68。" />
 </Frame>
 
-## 可以做什么
+## 从下一笔扣款开始
 
-- 记录订阅名称、分类、金额、币种、计费周期和续费日期。
-- 按基础币种查看月度和年度支出。
-- 在 CNY、USD、EUR、JPY、GBP、AUD、CAD、CHF、HKD 和 SGD 之间换算。
-- 按名称、金额、续费日期、分类或创建时间排序筛选。
-- 管理内置分类和自定义分类。
-- 使用 AI 录入，从一段文字或一张截图中自动新增、修改订阅。
-- 把支出导出为可直接打印的 A4 [PDF 报表](/zh-CN/user-guide/reports)。
-- 通过 JSON 导入和导出订阅数据，随时备份或迁移。
-- 登录账号后在多台设备间同步数据。
-- 通过 Bark 接收续费推送提醒。
-- 创建 Developer API Key，用开放 API 做自动化。
+1. 对照收据上的金额、币种和下次扣款日，[添加订阅或免费试用](/zh-CN/user-guide/subscriptions)。
+2. [查看未来 7 天或 30 天的扣款](/zh-CN/user-guide/renewals)。点开一行，核对扣款渠道或记录退订进度。
+3. 登录后可[设置 Bark 提醒](/zh-CN/user-guide/reminders)。只在本机使用时，记得[导出 JSON 备份](/zh-CN/user-guide/import-export)。
 
-## 从这里开始
+想看长期成本，可以比较[月均支出与预计年支出](/zh-CN/user-guide/currencies)。终身高级版另含[高级报表和 PDF 导出](/zh-CN/user-guide/reports)。
 
 <CardGroup cols={2}>
   <Card title="开始使用应用" icon="rocket" href="/zh-CN/user-guide/overview">
@@ -52,8 +41,8 @@ SteadyRenew 帮你管理周期性订阅：付了哪些服务、多久续一次�
   </Card>
 </CardGroup>
 
-## 仪表盘演示
+## 首页演示
 
-使用示例订阅，演示月度与年度支出切换。
+切换到 30 天，展开全部扣款，再点开一笔已申请取消的订阅，查看还需要核对什么。
 
-<video controls preload="metadata" playsInline src="/images/product/dashboard-tour.mp4" poster="/images/product/dashboard-overview.png" />
+<video controls preload="metadata" playsInline src="/images/product/dashboard-tour-zh-CN.mp4" poster="/images/product/dashboard-overview-zh-CN.png" />

@@ -23,7 +23,7 @@ const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"',
 function head(html: string, title: string, description: string, canonical: string, locale: string, index: boolean) {
   const ogLocale = locale === 'zh-CN' ? 'zh_CN' : 'en_US';
   const ogLocaleAlternate = locale === 'zh-CN' ? 'en_US' : 'zh_CN';
-  const socialImage = `${origin}/product-${locale === 'zh-CN' ? 'zh-CN' : 'en'}-light.jpg`;
+  const socialImage = `${origin}/share-${locale === 'zh-CN' ? 'zh-CN' : 'en'}.jpg`;
   return html.replace('<html lang="en">', `<html lang="${locale}">`)
     .replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
     .replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, `$1${escape(description)}`)
@@ -39,7 +39,7 @@ await mkdir(path.join(out, 'app'), { recursive: true });
 await writeFile(path.join(out, 'app/index.html'), head(template, 'SteadyRenew', 'Manage your subscriptions.', `${origin}/app`, 'en', false));
 
 // Render the actual shared React component, not a separately maintained SEO copy.
-const server = await createServer({ configFile: false, root, mode: 'production', plugins: [react()], server: { middlewareMode: true }, appType: 'custom' });
+const server = await createServer({ configFile: false, root, mode: 'production', optimizeDeps: { noDiscovery: true, include: [] }, plugins: [react()], server: { middlewareMode: true }, appType: 'custom' });
 try {
   const { default: LandingPage } = await server.ssrLoadModule('/src/components/landing/LandingPage.tsx');
   const { default: LegalPage } = await server.ssrLoadModule('/src/components/legal/LegalPage.tsx');
@@ -72,10 +72,9 @@ try {
       origin,
       faqs: copy.faqs,
     }))}\n`;
-    const preloadHero = pricing ? '' : `<link rel="preload" as="image" href="/product-${page.locale}-light.jpg" fetchpriority="high" />\n`;
     const result = head(template, pricing ? `${copy.pricing} — SteadyRenew` : copy.title, pricing ? copy.priceIntro : copy.description, origin + page.canonicalPath, page.locale, indexable)
       .replace('<div id="root"></div>', `<div id="root">${html}</div>`)
-      .replace('</head>', `${alternates}\n${structured}${preloadHero}<link rel="modulepreload" crossorigin href="/assets/${js[0]}" />\n<link rel="stylesheet" href="/assets/${css[0]}" />\n</head>`);
+      .replace('</head>', `${alternates}\n${structured}<link rel="modulepreload" crossorigin href="/assets/${js[0]}" />\n<link rel="stylesheet" href="/assets/${css[0]}" />\n</head>`);
     const destination = path.join(out, route, 'index.html');
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, result);

@@ -41,45 +41,33 @@ Bark URL 中包含你的 device key。不要把它公开或发送给不信任的
 
 ## 在 SteadyRenew 中配置
 
-1. 登录 SteadyRenew。
-2. 打开 **设置** → **通知**。
-3. 勾选 **启用 Bark 推送通知**。
+1. 登录并等订阅列表同步完成。点右上角的用户菜单，打开**设置 → 通知**。
+2. 勾选**启用 Bark 推送通知**。
 
-<Frame caption="设置 → 通知。橙色圆圈标出启用 Bark 复选框。">
-  <img
-    src="/images/guides/bark-guide-02-enable.webp"
-    alt="SteadyRenew 通知设置页，橙色圆圈标出启用 Bark 推送通知复选框"
-  />
+<Frame caption="在「通知」里启用 Bark。">
+  <img src="/images/guides/bark-enable-zh-CN.png" alt="通知设置中的 Bark 开关，当前未勾选。" />
 </Frame>
 
-4. 将刚才复制的完整 Bark URL 粘贴到 **Bark URL** 输入框。确认状态显示 **有效（Valid）**，然后点击 **测试推送（Test Push）**。
+3. 将完整链接粘贴到 **Bark URL**。看到“有效”后点**测试推送**，确认手机收到通知。
+4. 选择默认提前提醒的天数，点击**保存设置**。
 
-<Frame caption="粘贴 Bark URL。截图圈出了 Valid 状态和 Test Push。图中的密钥是占位符 `your_device_key`。">
-  <img
-    src="/images/guides/bark-guide-03-paste-url-test.webp"
-    alt="Bark URL 输入框中为占位符 your_device_key，橙色圆圈标出 Valid 状态和 Test Push 按钮"
-  />
+<Frame caption="图中使用占位链接。请粘贴自己设备上的 Bark URL。">
+  <img src="/images/guides/bark-url-zh-CN.png" alt="Bark URL 已通过格式检查，默认提前三天提醒，下方是测试推送按钮。" />
 </Frame>
 
-5. 确认 iPhone 已收到测试通知。
+## 为一项订阅设置多次提醒
 
-<Frame caption="旧版 iPhone 实拍：通知中仍显示原名称 Subscription Manager，待重新拍摄。">
-  <img
-    src="/images/guides/bark-guide-04-test-received.jpg"
-    alt="iPhone 主屏幕顶部显示 旧版 Bark 测试通知：This is a test push from Subscription Manager"
-    width="360"
-  />
+1. 点开订阅，选**编辑**，打开这项订阅的提醒开关。
+2. 展开**扣款渠道与截止日**。可多选提前 30、14、7、3、2、1 天，或选**当天**，然后保存。
+3. 想恢复账号默认时间，选择**跟随全局设置**。
+
+选定的时间会替代这项订阅原来的全局提醒时间，适用于扣款、试用结束、最晚取消日和优惠到期日。同一项订阅在同一天有多个提醒时，只发一条合并推送。
+
+<Frame caption="示例：提前 3 天、提前 1 天和当天提醒。">
+  <img src="/images/product/billing-deadlines-zh-CN.png" alt="编辑订阅时选择三个提醒时间。" width="400" />
 </Frame>
 
-6. 选择提前提醒的天数，然后点击 **保存设置**。
-
-通知设置会绑定到当前账号。保存或测试推送前必须登录，这样服务器才能把订阅和正确的通知设备对应起来。
-
-## 单个订阅开关与免费试用提醒
-
-- 全局启用 Bark 后，你仍可以在添加或编辑订阅时单独开启或关闭提醒（`notificationEnabled`）。关闭某个订阅的通知不会影响其他订阅。
-- **已暂停（Paused）**与**已取消（Cancelled）**的订阅会自动跳过推送，即使单条通知开关仍处于开启状态。
-- **免费试用（Free Trial）**：标记为免费试用的记录会按其一次性的**试用结束 / 首次扣款日**提前发送试用到期提醒，方便及时退订或保留；该日期过后不会像常规周期订阅那样自动顺延。
+已暂停或已取消的记录不会推送。试用结束日只生效一次，不会自动顺延。清除提醒前，记得[核对退订结果](/zh-CN/user-guide/renewals)。
 
 ## 排查提醒问题
 
@@ -89,6 +77,6 @@ Bark URL 中包含你的 device key。不要把它公开或发送给不信任的
 - 确认 Bark 允许系统通知，并尝试在 Bark 内发送示例推送。
 - 确认你已登录且保存了通知设置。
 - 确认该订阅启用了通知。
-- 确认下一次付款日期有效且在未来。
+- 核对日期和时区。有单独设置提醒时间的订阅，会优先用自己的设置。
 - 如果使用自托管 Bark，确认 server URL 可以从公网访问。
 - 再次点击 **测试推送**，区分设备配置问题与定时任务问题。

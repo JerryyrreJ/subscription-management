@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FREE_PRICE_USD, PREMIUM_PRICE_CURRENCY, PREMIUM_PRICE_USD, PREMIUM_UNIT_AMOUNT_CENTS } from '../../src/utils/pricingFacts.ts';
@@ -144,4 +144,24 @@ test('public legal contact is configured and all public page canonicals use trai
   assert.match(toml, /from = "https:\/\/sub\.jerrylu\.xyz\/blog"\s+to = "https:\/\/steadyrenew\.com\/blog\/"/);
   assert.match(toml, /from = "https:\/\/sub\.jerrylu\.xyz\/zh\/blog"\s+to = "https:\/\/steadyrenew\.com\/zh\/blog\/"/);
   assert.match(toml, /from = "https:\/\/app\.steadyrenew\.com\/pricing"\s+to = "https:\/\/steadyrenew\.com\/pricing\/"/);
+});
+
+test('landing previews, zoom targets and social cards exist in both languages', () => {
+  for (const language of ['en', 'zh-CN']) {
+    const assets = [`share-${language}.jpg`];
+    for (const theme of ['light', 'dark']) {
+      const suffix = `${language}-${theme}`;
+      for (const prefix of ['product', 'tablet', 'phone', 'devices']) {
+        assets.push(`${prefix}-${suffix}.jpg`);
+      }
+      assets.push(`devices-${suffix}-small.jpg`);
+    }
+    for (const name of assets) {
+      assert.ok(statSync(path.join(root, 'public', name)).size > 0, name);
+    }
+    const data = marketingStructuredData({ description: 'Subscription tracker', inLanguage: language });
+    const app = data['@graph'].find(item => item['@type'] === 'SoftwareApplication');
+    assert.equal(app?.screenshot, `https://steadyrenew.com/product-${language}-light.jpg`);
+    assert.match(JSON.stringify(app?.featureList), /7.*30/);
+  }
 });

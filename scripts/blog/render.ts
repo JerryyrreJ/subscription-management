@@ -56,7 +56,7 @@ function uiLang(lang?: string | null): BlogUiLang {
 }
 
 function defaultSocialImage(lang?: string | null): string {
-  return `${CANONICAL_ORIGIN}/product-${isZhLang(lang) ? 'zh-CN' : 'en'}-light.jpg`;
+  return `${CANONICAL_ORIGIN}/share-${isZhLang(lang) ? 'zh-CN' : 'en'}.jpg`;
 }
 
 function resolvePostImage(image?: string, lang?: string | null): string {
@@ -367,14 +367,14 @@ function getCtaTemplate(variant: Exclude<BlogCtaVariant, 'none'>, lang: BlogUiLa
         return {
           eyebrow: '免费试用防忘提醒',
           title: '开试用当天顺手记一笔，别等到扣完年费才想起来',
-          body: '支持文字或截图草稿录入，无需绑银行卡或强制注册。登录并配置 Bark 后，可在免费试用结束前 2–3 天收到提醒（不会代为向平台申请退款或自动退订）。',
+          body: '在浏览器里记下试用结束日和最晚取消日。登录并配置 Bark 后，可以选择提前几天提醒。需要退订时，请到扣款平台办理。',
           primaryLabel: '记下试用截止日',
         };
       case 'alternative':
         return {
           eyebrow: '免绑银行卡 · 拒绝订阅套娃',
           title: '在浏览器里管理全部订阅，不必再多付一份月费',
-          body: '默认本地保存、不连接银行账户。免费版（$0）即含不限订阅、多设备同步、Bark 提醒、JSON 备份与每月 10 次 AI 录入；需要每月 300 次 AI 录入与 A4 PDF 报表，可一次买断（$9 USD）。',
+          body: '订阅默认存到当前浏览器，无需连接银行。登录免费账号后可以跨设备同步、设置 Bark 提醒，每月用 10 次 AI 录入。一次付费 9 美元可升级到每月 300 次并下载 PDF 报表。',
           primaryLabel: '免费打开使用',
           secondaryLabel: '查看免费版与 $9 买断对比',
           secondaryHref: '/zh/pricing/',
@@ -383,7 +383,7 @@ function getCtaTemplate(variant: Exclude<BlogCtaVariant, 'none'>, lang: BlogUiLa
         return {
           eyebrow: '多币种换算与截图录入',
           title: '把美元、日元、港币和人民币订阅折算到同一张账单里',
-          body: '保留每笔服务原本的计费币种与金额，同时换算为常用币种月度总开销。支持截图或一句话 AI 提取草稿、核对后保存，全程不连接银行卡。',
+          body: '未来 7 天或 30 天的预计扣款按原币种分别汇总。需要做预算时，再切换到常用币种查看月均支出。',
           primaryLabel: '开始汇总海外订阅',
           secondaryLabel: '查看免费版与 $9 买断对比',
           secondaryHref: '/zh/pricing/',
@@ -392,8 +392,8 @@ function getCtaTemplate(variant: Exclude<BlogCtaVariant, 'none'>, lang: BlogUiLa
         return {
           eyebrow: '免费版即含 API 与 MCP',
           title: '把你的订阅清单接入 Claude、ChatGPT 或 Cursor',
-          body: '在应用内生成只读或读写 API Key，通过远程 Streamable HTTP（/api/mcp）或本地脚本即可查询近期续费与各币种开销。',
-          primaryLabel: '前往应用获取 API Key',
+          body: '在「设置 → API & MCP」复制远程地址，支持 OAuth 的客户端可直接登录授权。本地脚本使用 API 密钥。',
+          primaryLabel: '打开应用',
           secondaryLabel: '查看 MCP 接入文档',
           secondaryHref: '/docs/zh-CN/user-guide/agent-setup',
         };
@@ -402,7 +402,7 @@ function getCtaTemplate(variant: Exclude<BlogCtaVariant, 'none'>, lang: BlogUiLa
         return {
           eyebrow: 'STEADYRENEW · 本地优先订阅管理',
           title: '把盘点好的订阅留在一个地方，到期前收到提醒',
-          body: '无需注册，也不关联银行账户，打开浏览器就能记录续费日期并接入 Bark 推送。免费版支持不限订阅数、多币种汇总与 JSON 导入导出。',
+          body: '无需注册，打开浏览器就能记录订阅和查看预计扣款。登录后可配置 Bark 推送，提前收到提醒。',
           primaryLabel: '打开 SteadyRenew',
         };
     }
@@ -413,14 +413,14 @@ function getCtaTemplate(variant: Exclude<BlogCtaVariant, 'none'>, lang: BlogUiLa
       return {
         eyebrow: 'CATCH FREE TRIALS EARLY',
         title: 'Track the trial end date the minute you sign up',
-        body: 'Log a 7-day or 30-day trial by typing a note or uploading a screenshot—SteadyRenew stays local in your browser by default and reminds you via Bark before billing hits. It does not cancel subscriptions for you.',
+        body: 'Record the trial end date and cancellation deadline. Sign in to set a Bark reminder, then cancel directly with the provider if you decide to stop.',
         primaryLabel: 'Log a free trial',
       };
     case 'alternative':
       return {
         eyebrow: 'NO BANK LOGIN · ONE-TIME UPGRADE',
         title: 'Try a browser-first tracker without Plaid or another monthly bill',
-        body: 'Start locally with no sign-up, export clean JSON anytime, and pay $0 for unlimited tracking, cloud sync, Bark alerts, and 10 monthly AI captures. Need 300 AI captures and printable A4 PDFs? Premium is $9 once.',
+        body: 'Start in your browser without signing up. Sign in for free sync, Bark reminders and 10 AI captures a month. Premium adds 300 monthly captures and printable PDF reports for $9 once.',
         primaryLabel: 'Start tracking free',
         secondaryLabel: 'Compare Free & $9 Lifetime',
         secondaryHref: '/pricing/',
@@ -429,7 +429,7 @@ function getCtaTemplate(variant: Exclude<BlogCtaVariant, 'none'>, lang: BlogUiLa
       return {
         eyebrow: 'MULTI-CURRENCY & SCREENSHOT CAPTURE',
         title: 'See USD, EUR, JPY, and CNY subscriptions in one converted monthly total',
-        body: 'Keep each bill in its original currency while tracking a single converted total. Paste a billing snippet or screenshot to draft an entry, verify the numbers, and save with no bank login.',
+        body: 'Check the next 7 or 30 days of charges in the currencies you pay. Switch to a single display currency for monthly and annual estimates.',
         primaryLabel: 'Track multi-currency bills',
         secondaryLabel: 'Compare Free & $9 Lifetime',
         secondaryHref: '/pricing/',
@@ -438,7 +438,7 @@ function getCtaTemplate(variant: Exclude<BlogCtaVariant, 'none'>, lang: BlogUiLa
       return {
         eyebrow: 'REST API & MCP INCLUDED IN FREE',
         title: 'Query upcoming renewals straight from Claude, ChatGPT, or Cursor',
-        body: 'Generate a scoped API key in SteadyRenew, connect via remote Streamable HTTP (/api/mcp) or local stdio, and inspect spending or upcoming trials without exposing bank credentials.',
+        body: 'Copy the remote endpoint from Settings → API & MCP. Sign in through OAuth when supported, or use a scoped API key for local stdio.',
         primaryLabel: 'Open API & MCP setup',
         secondaryLabel: 'Read MCP setup docs',
         secondaryHref: '/docs/en/user-guide/agent-setup',
@@ -447,8 +447,8 @@ function getCtaTemplate(variant: Exclude<BlogCtaVariant, 'none'>, lang: BlogUiLa
     default:
       return {
         eyebrow: 'STEADYRENEW · LOCAL-FIRST TRACKER',
-        title: 'Keep your subscription list where it reminds you',
-        body: 'Start logging renewals directly in your browser with no account and no bank login. Free includes unlimited subscriptions, multi-currency totals, JSON export, and Bark reminders.',
+        title: 'See which renewals need a decision',
+        body: 'Record subscriptions in your browser with no bank login. Check upcoming charges for 7 or 30 days and keep track of requests to cancel with your provider.',
         primaryLabel: 'Open SteadyRenew',
       };
   }

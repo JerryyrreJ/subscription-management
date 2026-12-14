@@ -1,23 +1,18 @@
 ---
 title: "Subscriptions"
-description: "Add, edit, pause, filter, sort, and delete subscriptions and free trials."
+description: "Record a recurring payment or free trial, find it in the list, and edit its billing details."
 ---
 
 # Subscriptions
 
-Use subscription records for recurring charges — streaming services, software, cloud hosting, memberships, domains — as well as free trials you want to review before they convert to paid plans.
-
 ## Add a subscription
 
-1. Click **Add subscription**.
-2. Enter the subscription name and choose (or create) a category.
-3. Enter the amount and currency.
-4. Choose the billing period: **Monthly**, **Yearly**, or **Custom**.
-5. Enter the **next renewal date** (or turn on **Free trial** and pick the **trial end date**).
-6. Choose whether Bark push reminders are enabled for this subscription.
-7. Save the subscription.
+1. Choose **Add a subscription** at the end of the list. If the empty screen offers AI Assist, choose **Add manually (no login)** to use the form.
+2. Enter the name, category, amount and billing currency.
+3. Choose **Monthly**, **Yearly** or **Custom** and enter the next renewal date. For a trial, turn on **Free trial** and enter the trial end date instead.
+4. Optionally expand **Billing & deadlines** to record the provider, deadlines and [reminder timing](/en/user-guide/reminders). Save the subscription.
 
-For active recurring subscriptions, the next renewal date automatically advances by full billing cycles once the date passes while preserving your original schedule rule.
+Active paid plans advance by whole billing cycles when the next payment date passes. This keeps the original schedule, even if you have not opened the app for a while.
 
 ## Track a free trial
 
@@ -25,7 +20,7 @@ Turn on the **Free trial** toggle when adding or editing a service that has not 
 
 - Set the **Trial end / first charge date** and enter the post-trial price (or `0` if you only want a deadline reminder).
 - Unlike regular subscriptions, **free trials never roll forward automatically** after the trial end date passes. Expired trials stay highlighted so you can either convert them into an active paid subscription or delete/cancel them after cancelling with the merchant.
-- When Bark reminders are enabled, SteadyRenew sends a trial-ending notification ahead of that date.
+- If you use Bark, select the days you want a trial reminder, including the end date if needed.
 
 ## Billing periods
 
@@ -47,21 +42,18 @@ January 31 → February 28 (or 29) → March 31
 
 If a service charges strictly every 30 days instead of on a fixed calendar date, choose **Custom** and enter `30`.
 
-## Edit, pause, or cancel
+## Find a subscription
 
-Open any subscription card to edit its name, category, amount, currency, billing period, next renewal date, trial status, or notification toggle.
+Select **All**, **Due soon** or **Trials** above the cards. Search by name or category. On a phone, open **Filter & sort** for the category and ordering controls. Sort by price, name, category, due date or creation date.
 
-You can also mark a subscription as **Paused** or **Cancelled** in the web app if you want to keep its history without counting it toward active monthly/annual spend or sending Bark reminders.
+Each card shows the price, billing period, next date and time left. The thin bar shows how much of the current billing cycle has elapsed.
 
-## Filter and sort
+<Frame caption="Mobile list in dark mode.">
+  <img src="/images/product/subscription-cards.png" alt="Subscription cards with the renewal date and a thin cycle progress bar." width="330" />
+</Frame>
 
-Use the dashboard controls to:
+## Edit or remove a record
 
-- Switch between monthly and yearly totals.
-- Change the base display currency.
-- Filter by category or status.
-- Sort by amount, name, category, next payment date, or creation date (ascending or descending).
+Open a card and select **Edit** to change the recorded price, dates or provider. If a trial has become a paid plan, check the amount and choose **Convert to Paid** in its details.
 
-## Delete a subscription
-
-Choose **Delete** when you want to permanently remove a record from your tracker. Deleting a record in SteadyRenew (whether in the web app or through the public API / MCP) only removes it from your personal ledger — always cancel the real billing agreement on the merchant's website or App Store / Google Play first.
+To stop billing, [cancel with the provider and record the result](/en/user-guide/renewals). To remove the record from SteadyRenew, select **Delete** and confirm. Deleting a record does not stop billing.

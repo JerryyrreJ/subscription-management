@@ -5,30 +5,27 @@ description: "Connect ChatGPT, Claude, Cursor, Claude Code, Codex, or OpenCode t
 
 # Connect your agent
 
-## Connect in three steps
+## Connect a remote assistant
 
-<Steps>
-  <Step title="Create a Developer API key">
-    Sign in and open **Settings → API & MCP**. Create a dedicated key for your assistant:
-    choose **Read & write** to list, create, update, and delete subscriptions, or **Read only** for safe querying and spend analysis.
-    The full `subm_…` secret is shown only once and never expires automatically until revoked.
-  </Step>
-  <Step title="Copy to Agent (or copy a manual client snippet)">
-    Choose **MCP · recommended** or **API only**, then click **Copy to Agent**.
-    By default the generated prompt contains no secret; right after creating a key, you can optionally check **Include newly created key in this copy** for a trusted agent.
-    Prefer manual configuration? Expand **Manual client config** on the same card for ready-to-paste snippets for Claude Code, Claude Desktop, Cursor, and Codex.
-  </Step>
-  <Step title="Verify the connection">
-    Ask the agent to list your subscriptions (it will verify access with a read-only query without creating test data; an empty list also counts as success).
-    You can also click **Test API connection** directly inside **Settings → API & MCP** to verify any new or saved key—testing updates the key’s **Last used** timestamp immediately.
-  </Step>
-</Steps>
+1. Sign in and open **Settings → API & MCP**. Expand **Manual setup** and copy the **Remote MCP endpoint**.
+2. Add the URL to your client's MCP settings. If it supports OAuth, check the app name, redirect domain and requested access before approving. No separate API key is needed for this route.
+3. Ask the assistant to list subscriptions. An empty list is a successful connection if there are no synced records. Local-only subscriptions are not shared.
+
+<Frame caption="Manual setup expanded for a sample account.">
+  <img src="/images/guides/connect-agent.png" alt="API and MCP settings showing the remote endpoint and setup prompt options." />
+</Frame>
+
+## Use a setup prompt or a key
+
+- **Copy setup prompt** creates instructions for an assistant. Under **Manual setup**, choose **MCP** or **REST API** and select **Preview prompt** to read them first. Leave secrets out of shared prompts.
+- For a local stdio client or a script, [create a dedicated key](/en/user-guide/developer-api-keys). Start with **Read only** if you only need reports. Save the full key in private storage when it is shown.
+- To verify a key, open **Manual setup**, enter it in the test field and select **Test connection**. This updates its last-used timestamp.
 
 After connecting, try natural prompts like:
 
 - *"Which subscriptions or free trials renew in the next 14 days?"*
 - *"Summarize my monthly spend by currency and category."*
-- *"Add ChatGPT Plus at \$20/month renewing on 2026-07-17."* (With a `write` key, the agent summarizes and asks for confirmation first.)
+- *"Add ChatGPT Plus at \$20/month renewing on 2027-01-17."* (With a `write` key, the agent summarizes and asks for confirmation first.)
 - *"Delete the duplicate Netflix tracking entry."* (With a `write` key, the agent confirms exact name and `id` first.)
 
 ## Choose how to connect
@@ -39,13 +36,12 @@ After connecting, try natural prompts like:
 | **Local stdio MCP** (`/downloads/steadyrenew-mcp.mjs`) | Claude Desktop, Cursor local stdio, Codex (`config.toml`), OpenCode | Download one self-contained `.mjs` file (Node.js 20+) and run it via `node` with `SUBSCRIPTION_MANAGER_API_KEY` |
 | **Direct `/api/v1` REST API** | Cron scripts, custom backends, HTTP-capable agents without MCP | Call `/api/v1/*` directly using `/agent/openapi.yaml` and `/agent/ai-tools.json` |
 
-> [!TIP]
-> **Download MCP** on **Settings → API & MCP** also provides a backwards-compatible standalone npm tarball (`/downloads/subscription-manager-mcp.tgz`). For most local stdio setups, downloading `/downloads/steadyrenew-mcp.mjs` directly (`curl -fsSL https://steadyrenew.com/downloads/steadyrenew-mcp.mjs -o ~/.steadyrenew/mcp/steadyrenew-mcp.mjs`) is faster and avoids npm workspace install quirks.
+Use **Manual setup** for the client snippets, the single-file script and the [MCP package](https://steadyrenew.com/downloads/subscription-manager-mcp.tgz).
 
 ## Plan limits & scope behavior
 
 - **Rate & key limits**: Both Free and Premium accounts allow up to **5 active keys** and **60 requests / minute** per account (shared across keys). Keys never expire automatically.
-- **Read-only keys**: Selecting **Read only** generates a `["read"]` key and tailors **Copy to Agent** so the assistant knows upfront not to attempt writes.
+- **Read-only keys**: Selecting **Read only** generates a `["read"]` key and tailors **Copy setup prompt** so the assistant knows upfront not to attempt writes.
 - **Premium analytics**: `get_spend_summary` works on all plans; `find_duplicate_subscriptions` and `get_optimization_suggestions` require **Lifetime Premium** (`403 premium_required` on Free).
 - **Web-only settings**: Deleting a record never cancels a subscription with the external merchant. Bark push URLs, test pushes, `timeZone`, `locale`, and category catalog edits stay in the web app (see [Reminders](/en/user-guide/reminders)).
 

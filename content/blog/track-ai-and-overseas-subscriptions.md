@@ -5,7 +5,7 @@ slug: track-ai-and-overseas-subscriptions
 description: "同时订了 ChatGPT、Claude、Cursor、iCloud 和 VPS？一文讲清美元/日元/港币订阅分散在哪些付款通道、怎么区分固定月费与 API 自动充值，并汇总真实月均开销。"
 summary: "海外 AI 与软件订阅容易失控，核心是扣款分散在苹果内购、官网 Stripe、PayPal 和 API 自动充值四套独立系统里。先把固定周期订阅与 API 按量充值拆开，再按原币种记录并折算成人民币月均总账，最后给高价档位和年付提前设提醒。"
 date: 2026-11-15
-updated: 2026-11-20
+updated: 2026-12-14
 status: published
 lang: zh
 cluster: multi-currency-ai
@@ -51,15 +51,15 @@ canonical: https://steadyrenew.com/zh/blog/track-ai-and-overseas-subscriptions/
 
 说实话，**如果你总共只有七八项订阅、而且几乎全是美元**，一张 Google Sheets 配上 `GOOGLEFINANCE` 汇率函数，再给年付项目加个手机日历提醒就够用了，没必要多维护一个工具。
 
-但当你的列表涨到十几二十项、既有美元 SaaS/AI 又有人民币云服务和年付工具时，手动改日期和汇率很快就会荒废。下面是我自己在 [SteadyRenew](https://steadyrenew.com/zh/) 测试账号里放了 19 项中英文混合订阅（含 Perplexity Pro、ChatGPT Plus、Claude Pro、Cursor、Supabase、阿里云、B 站等）后的总览效果：
+如果一部分订阅用美元付，另一部分走港区 App Store，直接把月费加在一起就没意义了。下面这组 [SteadyRenew](https://steadyrenew.com/zh/) 示例有 7 项付费订阅和 1 项试用。看预算时，用人民币看月均支出；准备还信用卡时，先看各币种这周要扣多少钱。
 
-![SteadyRenew 中文多币种订阅总览，汇总美元与人民币订阅并高亮近期到期项](/blog/ai-dashboard-zh.png "示例数据：19 项美元与人民币混合订阅自动折算为人民币月度总支出，并在卡片上提示即将到期")
+![待处理列出最晚取消日、退订核对和优惠到期，预计扣款按港币和美元分别汇总](/blog/ai-dashboard-zh.png "示例数据：未来 7 天预计扣款 HK$91.00 和 US$35.88，包含可能转付费的 Apple Music 试用。月均支出 ¥531.80 只计算付费订阅。")
 
 用它管理海外订阅时，真正省事的是这几处细节：
 
 - **完全不用绑国内或海外银行卡**：打开即在当前浏览器本地保存，不需要注册就能先建表；想多设备同步或收提醒时再登录免费账号。
-- **保留原币种 + 自动折算总账**：卡片上依然显示 `US$20.00` 或 `CN¥68.00`，顶部一键切人民币/美元看每月或每年汇总，快到期时会直接标出「今日到期」「2 天后到期」。
-- **不用逐格手填**：点顶部「AI 录入」，把 Stripe 收据截图丢进去，或打一句 `Cursor Pro $20 monthly next 18th`，核对草稿后保存就行（免费版每月 10 次 AI 录入；需要每月 300 次、详细图表与 A4 PDF 导出时，是一次 $9 USD 买断，不是又一笔月费）。
+- **分清预算和扣款**：在「预计扣款」切换 7 天或 30 天，港币和美元分开列。要看折算后的开销，就在「月均支出」或「预计年支出」旁切换币种。
+- **不用逐格手填**：登录后点「AI 录入」，把 Stripe 收据截图丢进去，或打一句 `Cursor Pro $20 monthly next 18th`，核对草稿后保存就行（免费版每月 10 次 AI 录入；需要每月 300 次、详细图表与 A4 PDF 导出时，是一次 $9 USD 买断，不是又一笔月费）。
 - **Bark 推送 + MCP 查询**：配合 [Bark 续费提醒](https://steadyrenew.com/zh/blog/bark-subscription-renewal-alerts/) 在扣款前几天推到 iPhone；免费版还开放了 API 与 MCP，可以直接在 Claude、Cursor 里顺口问「我这周有哪些订阅快到期了」。
 
 需要说明边界：SteadyRenew **不会**连接银行卡或 PayPal 自动拉流水，也**不会**帮你取消或降级套餐——真正要停扣，仍然需要回到对应的官网或应用商店后台操作。
