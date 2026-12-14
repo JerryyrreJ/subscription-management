@@ -17,10 +17,13 @@ import { AddSubscriptionModal } from './components/AddSubscriptionModal';
 import { AiCaptureModal } from './components/AiCaptureModal';
 import { SubscriptionDetailsModal } from './components/SubscriptionDetailsModal';
 import { EditSubscriptionModal } from './components/EditSubscriptionModal';
-import { Dashboard } from './components/Dashboard';
+import { isRunning } from './utils/renewalAgenda';
+import { RenewalCenter } from './components/renewals/RenewalCenter';
+import { Dashboard, ListFilters } from './components/Dashboard';
 import { SubscriptionCard } from './components/SubscriptionCard';
 import { AppToast, type AppToastMessage, type AppToastVariant } from './components/AppToast';
 import './styles/settings.css';
+import './styles/home.css';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { ThemeToggle } from './components/ThemeToggle';
 import { UserMenu } from './components/UserMenu';
@@ -354,8 +357,9 @@ const [exchangeRateError, setExchangeRateError] = useState<string | undefined>()
   let trials = 0;
   let expiredTrials = 0;
   for (const sub of subscriptions) {
+   if (!isRunning(sub)) continue;
    const renewal = resolveSubscriptionRenewal(sub);
-   if (renewal.daysUntilEffectiveNextPayment >= 0 && renewal.daysUntilEffectiveNextPayment <= 7) {
+   if (renewal.daysUntilEffectiveNextPayment >= 0 && renewal.daysUntilEffectiveNextPayment < 7) {
     upcoming += 1;
    }
    if (isTrialSubscription(sub)) {
@@ -383,9 +387,10 @@ const [exchangeRateError, setExchangeRateError] = useState<string | undefined>()
    if (selectedCategory && sub.category !== selectedCategory) {
     return false;
    }
+   if (quickFilter !== 'all' && !isRunning(sub)) return false;
    if (quickFilter === 'upcoming') {
     const days = resolveSubscriptionRenewal(sub).daysUntilEffectiveNextPayment;
-    if (days < 0 || days > 7) {
+    if (days < 0 || days >= 7) {
      return false;
     }
    } else if (quickFilter === 'trials') {
@@ -701,7 +706,7 @@ const [exchangeRateError, setExchangeRateError] = useState<string | undefined>()
  }
 
  if (
- targetSubscription.isTrial ||
+ !isRunning(targetSubscription) || targetSubscription.isTrial ||
  (
   targetSubscription.lastPaymentDate === newDates.lastPaymentDate &&
   targetSubscription.nextPaymentDate === newDates.nextPaymentDate
@@ -1023,85 +1028,67 @@ const [exchangeRateError, setExchangeRateError] = useState<string | undefined>()
  return (
  <>
  <div className="min-h-screen pb-4 relative overflow-x-clip transition-colors duration-300">
-<div className="px-4 py-8">
- <div className="max-w-7xl mx-auto space-y-8">
+<div className="home-shell">
+ <div className="max-w-7xl mx-auto home-layout">
  <LegacyDomainNotice onExport={handleExportData} />
- {/* 移动端优化的头部布局 */}
- <div className="sticky top-4 z-50 p-4 sm:px-6 sm:py-4 mb-8 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#fcfcfc]/80 dark:bg-[#1a1c1e]/80 backdrop-blur-xl border border-gray-200/50 dark:border-gray-800/50 rounded-3xl shadow-fey app-theme-topbar"> <div className="flex items-center gap-3">
- <h1 className="text-2xl sm:text-2xl font-semibold tracking-tight text-gray-900 dark:text-white app-theme-text-primary">
- {t('app:title')}
- </h1>
- {canOfferAiCapture && (
- <button
- onClick={openAiCapture}
- className="flex items-center gap-2 px-3.5 py-2 bg-emerald-50/80 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 rounded-2xl hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20 transition-all text-sm font-medium"
- title={t('app:aiAssistTooltip')}
- >
- <Sparkles className="w-4 h-4"/>
- <span className="hidden sm:inline">{t('app:aiAssist')}</span>
- </button>
- )}
+ <header className="app-theme-topbar home-topbar">
+  <h1>{t('app:title')}</h1>
+  <div className="home-actions">
+   {canOfferAiCapture && (
+    <button className="home-ai" aria-label={t('app:aiAssist')} title={t('app:aiAssistTooltip')} onClick={openAiCapture}>
+     <Sparkles size={18} />
+     <span>{t('app:aiAssist')}</span>
+    </button>
+   )}
+   {subscriptions.length > 0 && (
+    <button className="home-report" aria-label={t('app:advancedReport')}
+     title={canUseAdvancedReport ? t('app:viewAdvancedReport') : t('app:advancedReportPremiumOnly')} onClick={openAdvancedReport}>
+     <BarChart3 size={18} />
+     <span>{t('app:advancedReport')}</span>
+    </button>
+   )}
+   <LanguageSwitcher />
+   <ThemeToggle theme={theme} onToggle={toggleTheme} />
+   {config.features.authentication ? (
+    <UserMenu
+     user={appUser}
+     userProfile={appUser ? userProfile : null}
+     syncStatus={syncStatus}
+     lastSyncTime={lastSyncTime}
+     pendingSyncCount={pendingSyncCount}
+     onOpenSettings={() => openSettingsHub()}
+     onPricingClick={() => setIsPricingModalOpen(true)}
+     onSignOut={handleSignOut}
+     onSync={syncSubscriptions}
+     onLogin={() => {
+      setAuthModalContext(null);
+      setIsAuthModalOpen(true);
+     }}
+    />
+   ) : (
+    /* 无云同步功能时，使用简化的用户菜单（仅本地功能） */
+    <UserMenu
+     user={null}
+     userProfile={null}
+     syncStatus="idle"
+     lastSyncTime={null}
+     onOpenSettings={() => openSettingsHub()}
+     onPricingClick={() => setIsPricingModalOpen(true)}
+     onSignOut={() => {}}
+     onSync={() => {}}
+    />
+   )}
+  </div>
+ </header>
+
  {subscriptions.length > 0 && (
- <button
- onClick={openAdvancedReport}
- className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#1a1c1e] text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-2xl hover:bg-gray-50 dark:hover:bg-gray-700 hover:shadow-apple transition-all text-sm font-medium app-theme-chip"
- title={canUseAdvancedReport ? t('app:viewAdvancedReport') : t('app:advancedReportPremiumOnly')}
- >
- <BarChart3 className="w-4 h-4"/>
- <span className="hidden sm:inline">{t('app:advancedReport')}</span>
- </button>
+  <RenewalCenter subscriptions={subscriptions} onOpen={setSelectedSubscription} />
  )}
- </div>
-
- {/* 按钮组 */}
- <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-4">
- {/* 始终显示用户菜单，无论是否登录 */}
- {config.features.authentication ? (
- <UserMenu
- user={appUser}
- userProfile={appUser ? userProfile : null}
- syncStatus={syncStatus}
- lastSyncTime={lastSyncTime}
- pendingSyncCount={pendingSyncCount}
- onOpenSettings={() => openSettingsHub()}
- onPricingClick={() => setIsPricingModalOpen(true)}
- onSignOut={handleSignOut}
- onSync={syncSubscriptions}
- onLogin={() => {
-  setAuthModalContext(null);
-  setIsAuthModalOpen(true);
- }}
- />
- ) : (
- /* 无云同步功能时，使用简化的用户菜单（仅本地功能） */
- <UserMenu
- user={null}
- userProfile={null}
- syncStatus="idle"
- lastSyncTime={null}
- onOpenSettings={() => openSettingsHub()}
- onPricingClick={() => setIsPricingModalOpen(true)}
- onSignOut={() => {}}
- onSync={() => {}}
- />
- )}
-
- <div className="ml-auto flex items-center gap-2">
- <LanguageSwitcher />
- <ThemeToggle theme={theme} onToggle={toggleTheme} />
- </div>
- </div>
- </div>
 
  <Dashboard
  subscriptions={sortedSubscriptions}
  viewMode={viewMode}
  onViewModeChange={handleViewModeChange}
- sortConfig={sortConfig}
- onSortChange={handleSortChange}
- selectedCategory={selectedCategory}
- onCategoryChange={setSelectedCategory}
- totalSubscriptions={subscriptions.length}
  baseCurrency={baseCurrency}
  onBaseCurrencyChange={handleBaseCurrencyChange}
  exchangeRates={exchangeRates}
@@ -1113,78 +1100,40 @@ const [exchangeRateError, setExchangeRateError] = useState<string | undefined>()
  />
 
  {subscriptions.length > 0 && (
- <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-  <div className="relative flex-1 max-w-md">
-   <Search className="w-4 h-4 text-gray-400 dark:text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-   <input
-    type="text"
-    value={searchQuery}
-    onChange={e => setSearchQuery(e.target.value)}
-    placeholder={t('app:searchPlaceholder')}
-    aria-label={t('app:searchPlaceholder')}
-    className="w-full pl-10 pr-9 py-2.5 text-sm rounded-2xl bg-white dark:bg-[#1a1c1e] border border-gray-200/80 dark:border-gray-700/80 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all app-theme-chip"
-   />
+ <div className="subscription-tools">
+  <div className="subscription-search">
+   <Search size={16} aria-hidden="true" />
+   <input type="search" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+    placeholder={t('app:searchPlaceholder')} aria-label={t('app:searchPlaceholder')} />
    {searchQuery && (
-    <button
-     type="button"
-     onClick={() => setSearchQuery('')}
-     aria-label={t('app:clearSearch')}
-     className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-    >
-     <X className="w-3.5 h-3.5" />
+    <button type="button" onClick={() => setSearchQuery('')} aria-label={t('app:clearSearch')}>
+     <X size={16} />
     </button>
    )}
   </div>
-
-  <div className="flex flex-wrap items-center gap-2">
-   <button
-    type="button"
-    onClick={() => setQuickFilter('all')}
-    aria-pressed={quickFilter === 'all'}
-    className={`px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-medium border transition-all ${
-     quickFilter === 'all'
-      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-      : 'bg-white dark:bg-[#1a1c1e] text-gray-700 dark:text-gray-300 border-gray-200/80 dark:border-gray-700/80 hover:bg-gray-50 dark:hover:bg-gray-800 app-theme-chip'
-    }`}
-   >
-    {t('app:filterAll')} ({subscriptions.length})
+  {canOfferAiCapture && (
+   <button className="list-ai" aria-label={t('app:aiAssist')} title={t('app:aiAssistTooltip')} onClick={openAiCapture}>
+    <Sparkles size={18} />
    </button>
-   <button
-    type="button"
-    onClick={() => setQuickFilter(prev => prev === 'upcoming' ? 'all' : 'upcoming')}
-    aria-pressed={quickFilter === 'upcoming'}
-    className={`px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-medium border transition-all ${
-     quickFilter === 'upcoming'
-      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-      : 'bg-white dark:bg-[#1a1c1e] text-gray-700 dark:text-gray-300 border-gray-200/80 dark:border-gray-700/80 hover:bg-gray-50 dark:hover:bg-gray-800 app-theme-chip'
-    }`}
-   >
-    {t('app:filterUpcoming')} ({upcomingCount})
+  )}
+  <ListFilters
+   sortConfig={sortConfig}
+   onSortChange={handleSortChange}
+   selectedCategory={selectedCategory}
+   onCategoryChange={setSelectedCategory}
+  />
+  <div className="subscription-tabs">
+   <button type="button" onClick={() => setQuickFilter('all')} aria-pressed={quickFilter === 'all'}>
+    {t('app:filterAll')} <span>{subscriptions.length}</span>
+   </button>
+   <button type="button" onClick={() => setQuickFilter(prev => prev === 'upcoming' ? 'all' : 'upcoming')}
+    aria-pressed={quickFilter === 'upcoming'}>
+    {t('app:filterUpcoming')} <span>{upcomingCount}</span>
    </button>
    {trialsCount > 0 && (
-    <button
-     type="button"
-     onClick={() => setQuickFilter(prev => prev === 'trials' ? 'all' : 'trials')}
-     aria-pressed={quickFilter === 'trials'}
-     className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-medium border transition-all ${
-      quickFilter === 'trials'
-       ? expiredTrialsCount > 0
-        ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
-        : 'bg-amber-600 text-white border-amber-600 shadow-sm'
-       : expiredTrialsCount > 0
-        ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/30 hover:bg-rose-100/80 dark:hover:bg-rose-500/20'
-        : 'bg-white dark:bg-[#1a1c1e] text-gray-700 dark:text-gray-300 border-gray-200/80 dark:border-gray-700/80 hover:bg-gray-50 dark:hover:bg-gray-800 app-theme-chip'
-     }`}
-    >
-     <span>{t('app:filterTrials')} ({trialsCount})</span>
-     {expiredTrialsCount > 0 && (
-      <span
-       className={`w-2 h-2 rounded-full ${
-        quickFilter === 'trials' ? 'bg-white' : 'bg-rose-500'
-       }`}
-       aria-hidden="true"
-      />
-     )}
+    <button type="button" onClick={() => setQuickFilter(prev => prev === 'trials' ? 'all' : 'trials')}
+     aria-pressed={quickFilter === 'trials'} data-expired={expiredTrialsCount > 0}>
+     {t('app:filterTrials')} <span>{trialsCount}</span>
     </button>
    )}
   </div>
@@ -1241,7 +1190,7 @@ const [exchangeRateError, setExchangeRateError] = useState<string | undefined>()
  </div>
  )}
 
- <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+ <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
  {sortedSubscriptions.map((subscription, index) => (
  <SubscriptionCard
  key={subscription.id}
@@ -1254,16 +1203,14 @@ const [exchangeRateError, setExchangeRateError] = useState<string | undefined>()
 
  <button
  onClick={() => setIsAddModalOpen(true)}
- className="group min-h-[200px] sm:min-h-[216px] bg-white dark:bg-[#1a1c1e] rounded-3xl shadow-fey p-4 sm:p-6 flex flex-col items-center justify-center gap-3 sm:gap-4 transition-all duration-300 hover:border-emerald-500 app-theme-card"
+ className="group min-h-[200px] subscription-add app-theme-card"
  >
- <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#f4f5f7] dark:bg-[#202225] flex items-center justify-center group-hover:bg-emerald-50 dark:group-hover:bg-emerald-500/10 transition-colors app-theme-icon-shell">
- <Plus className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 group-hover:text-emerald-600 dark:text-gray-500 dark:group-hover:text-emerald-400 transition-colors"/>
- </div>
- <p className="text-gray-600 dark:text-gray-300 font-medium text-sm sm:text-base text-center app-theme-text-secondary">
+ <Plus size={18} className="group-hover:text-zinc-800 dark:group-hover:text-zinc-100" aria-hidden="true" />
+ <span>
  {subscriptions.length === 0
  ? t('app:addFirstSubscription')
  : t('app:addSubscription')}
- </p>
+ </span>
  </button>
  </div>
  </div>
@@ -1306,6 +1253,10 @@ const [exchangeRateError, setExchangeRateError] = useState<string | undefined>()
   onEdit={handleEditClick}
   onDelete={handleDeleteSubscription}
   onConvertTrialToPaid={handleConvertTrialToPaid}
+  onPlanChange={async record => {
+   const saved = await updateSubscription(record);
+   setSelectedSubscription(current => current?.id === saved.id ? saved : current);
+  }}
   />
  )}
 
@@ -1470,7 +1421,7 @@ const [exchangeRateError, setExchangeRateError] = useState<string | undefined>()
  )}
  >
   <AdvancedReport
-  subscriptions={subscriptions}
+  subscriptions={subscriptions.filter(isRunning)}
   baseCurrency={baseCurrency}
   exchangeRates={exchangeRates}
   exchangeRatesUpdatedAt={exchangeRatesUpdatedAt}

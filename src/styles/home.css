@@ -1,0 +1,343 @@
+.home-shell {
+ --home-accent:#106549;
+ --app-canvas:#f6f6f7;
+ --app-control:#f2f3f5;
+ --app-border:#e5e6e9;
+ --app-border-hover:#c7c9ce;
+ --app-hover:#ebecf0;
+ --app-ink:#1b1d22;
+ --app-secondary:#53565e;
+ --app-muted:#666a74;
+ --app-track:#e9eaee;
+ background:var(--app-canvas);
+ padding:0 16px 28px;
+ color:var(--app-ink);
+}
+.dark .home-shell {
+ --home-accent:#95d2b8;
+ --app-canvas:#131416;
+ --app-surface:#1b1c1f;
+ --app-control:#292a2e;
+ --app-border:#35363c;
+ --app-border-hover:#50525a;
+ --app-hover:#303136;
+ --app-ink:#f1f1f3;
+ --app-secondary:#c3c4ca;
+ --app-muted:#aaacb5;
+ --app-track:#3d3e44;
+}
+.home-layout > * + * { margin-top:20px; }
+
+/* Keep the header flush with the viewport and let account menus anchor at its right edge. */
+.home-topbar.app-theme-topbar {
+ position:sticky;
+ top:0;
+ z-index:40;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ min-height:66px;
+ background:var(--app-canvas) !important;
+ border:0 !important;
+ border-bottom:1px solid var(--app-border) !important;
+ border-radius:0;
+ box-shadow:none !important;
+}
+.home-topbar h1 {
+ font-size:23px;
+ font-weight:720;
+ letter-spacing:-.05em;
+ white-space:nowrap;
+}
+.home-actions,.home-actions > button,.list-filter-trigger,.list-ai,.sort-direction,
+.summary-controls,.summary-label,.summary-period,.summary-body,.summary-statuses,.summary-status,
+.subscription-tools,.subscription-search,.subscription-tabs {
+ display:flex;
+ align-items:center;
+}
+.home-actions { gap:6px; }
+.home-actions > button,.home-actions :is(.settings-icon-button,.header-language-trigger) {
+ color:var(--app-secondary) !important;
+ background:transparent !important;
+ border:0 !important;
+ padding:0 10px;
+ border-radius:10px;
+ gap:7px;
+ min-width:44px;
+ height:44px;
+ justify-content:center;
+ font-size:14px;
+ font-weight:550;
+}
+.home-actions .settings-icon-button { padding:0; }
+.home-actions :is(.settings-icon-button,.header-language-trigger) svg:not(.header-language-chevron) {
+ width:18px;
+ height:18px;
+ color:inherit;
+}
+.home-actions .settings-icon-button[aria-haspopup="menu"] > svg {
+ background:var(--app-control);
+ width:32px !important;
+ height:32px !important;
+ padding:7px;
+ border-radius:50%;
+}
+.home-actions :is(button[aria-expanded="true"],.home-report:hover,.home-ai:hover) { background:var(--app-hover) !important; }
+.home-topbar .account-menu { left:auto; right:0; transform-origin:top right; }
+.home-shell :is(.home-report,.home-ai,.summary-period button,.summary-status,.subscription-tools button,.subscription-search input,.renew-center button):focus-visible {
+ outline:2px solid var(--home-accent);
+ outline-offset:2px;
+}
+
+/* One amount, one set of controls. Both secondary labels share their actual box model. */
+.spend-summary.app-theme-panel {
+ position:relative;
+ z-index:21;
+ padding:16px 24px 20px;
+ background:var(--app-surface) !important;
+ box-shadow:none !important;
+ border:1px solid var(--app-border) !important;
+ border-radius:15px;
+}
+.summary-controls { justify-content:space-between; gap:4px; }
+.summary-label { min-width:0; }
+.summary-label .dashboard-select-glass button[aria-haspopup="listbox"] {
+ background:transparent !important;
+ border:0 !important;
+ min-height:40px;
+ font-weight:600;
+ font-size:13px;
+ color:var(--app-secondary) !important;
+ padding:0 5px;
+}
+.summary-label .dashboard-select-glass button[aria-haspopup="listbox"] span { padding-right:3px; }
+.summary-label .dashboard-select-glass button[aria-haspopup="listbox"] svg,
+.subscription-tools .dashboard-sort-control button[aria-haspopup="listbox"] svg { width:14px; height:14px; }
+.summary-period { gap:18px; }
+.summary-period button {
+ min-width:52px;
+ position:relative;
+ color:var(--app-secondary);
+ padding:0;
+ font-size:14px;
+ height:40px;
+}
+.summary-period button[aria-pressed="true"] { color:var(--app-ink); font-weight:650; }
+.summary-period button[aria-pressed="true"]::after,.subscription-tabs button[aria-pressed=true]::after {
+ content:'';
+ position:absolute;
+ height:2px;
+ border-radius:2px;
+ bottom:4px;
+ left:0;
+ right:0;
+ background:currentColor;
+}
+.summary-body { justify-content:space-between; gap:4px 20px; flex-wrap:wrap; }
+.summary-amount {
+ font-size:clamp(34px,4.5vw,48px);
+ line-height:1.18;
+ letter-spacing:-.04em;
+ font-weight:650;
+ font-variant-numeric:tabular-nums;
+ max-width:100%;
+ white-space:nowrap;
+ overflow-x:auto;
+}
+.summary-large { font-size:clamp(22px,3.5vw,36px); }
+.summary-statuses { gap:0 18px; flex-wrap:wrap; }
+.summary-status {
+ min-height:36px;
+ padding:0;
+ border:0;
+ background:none;
+ gap:5px;
+ color:var(--app-secondary);
+ font-size:14px;
+ line-height:20px;
+ font-weight:500;
+}
+.summary-status svg { width:15px; height:15px; flex-shrink:0; color:inherit; }
+button.summary-status[data-expired=true],.subscription-tabs button[data-expired=true] { color:#b42344; }
+.dark button.summary-status[data-expired=true],.dark .subscription-tabs button[data-expired=true] { color:#fda4af; }
+button.summary-status:hover { text-decoration:underline; text-underline-offset:3px; }
+
+/* Filters belong to the list, not to the spend summary. */
+.subscription-tools { position:relative; z-index:20; flex-wrap:wrap; gap:8px; }
+.subscription-search {
+ color:var(--app-secondary);
+ gap:9px;
+ min-height:42px;
+ flex:1;
+ min-width:0;
+ max-width:350px;
+ border:1px solid var(--app-border);
+ border-radius:10px;
+ padding:0 12px;
+ background:var(--app-surface);
+}
+.subscription-search input {
+ color:var(--app-ink);
+ background:transparent;
+ flex:1;
+ min-width:0;
+ height:40px;
+ font-size:14px;
+ border:none;
+}
+.subscription-search input::-webkit-search-cancel-button { display:none; }
+.subscription-search input::placeholder { color:var(--app-muted); }
+.subscription-search input:focus-visible { outline:none !important; }
+.subscription-search:focus-within { outline:2px solid var(--home-accent); outline-offset:1px; }
+.subscription-search button { display:grid; place-items:center; width:36px; height:40px; margin-right:-9px; }
+.subscription-tabs { gap:21px; margin-right:auto; order:-1; }
+.subscription-tabs button {
+ position:relative;
+ min-height:44px;
+ color:var(--app-secondary);
+ font-size:14px;
+ font-weight:500;
+}
+.subscription-tabs button span { margin-left:2px; font-size:13px; font-variant-numeric:tabular-nums; }
+.subscription-tabs button[aria-pressed=true] { color:var(--home-accent); font-weight:650; }
+.subscription-tabs button[aria-pressed=true]::after { bottom:0; }
+#list-filters { display:flex; align-items:center; gap:4px; min-width:0; }
+.subscription-tools .dashboard-sort-control button[aria-haspopup="listbox"] {
+ height:42px;
+ padding:0 10px;
+ background:transparent !important;
+ border:0 !important;
+ font-size:14px;
+}
+.subscription-tools .dashboard-sort-control { min-width:0; max-width:170px; }
+.subscription-tools .dashboard-sort-control button[aria-haspopup="listbox"] span { padding-right:6px; }
+.list-filter-trigger,.list-ai,.sort-direction {
+ min-height:42px;
+ min-width:42px;
+ justify-content:center;
+ border-radius:9px;
+ color:var(--app-secondary);
+ font-size:14px;
+ gap:5px;
+}
+.list-filter-trigger,.list-ai { display:none; }
+.list-filter-dot { width:6px; height:6px; border-radius:50%; background:var(--home-accent); }
+.list-filter-trigger[aria-expanded=true],.sort-direction:hover { color:var(--app-ink); background:var(--app-control); }
+@media (min-width:640px) and (max-width:820px) {
+ .home-actions .home-ai span, .home-actions .home-report span { display:none; }
+ .home-actions .home-ai, .home-actions .home-report { padding:0; }
+}
+@media (max-width: 920px) {
+ .subscription-search { max-width:none; }
+ .subscription-tabs { width:100%; order:1; border-bottom:1px solid var(--app-border); }
+}
+@media (max-width: 639px) {
+ .home-shell { padding:0 16px 20px; background:var(--app-surface); }
+ .home-layout > * + * { margin-top:16px; }
+ .home-topbar.app-theme-topbar {
+  min-height:56px;
+  margin-inline:-16px;
+  padding:4px 10px 4px 16px;
+  background:var(--app-surface) !important;
+ }
+ .home-topbar h1 { font-size:20px; }
+ .home-actions { gap:0; }
+ .home-actions > button,.home-actions .header-language-trigger { width:44px; padding:0; }
+ .home-actions .header-language-trigger > span,
+ .home-actions .header-language-chevron,.home-actions .home-report span,
+ .home-actions .home-ai { display:none; }
+ .home-actions .header-language-menu { right:-40px; }
+ .home-shell .renew-center {
+  margin-top:0;
+  box-shadow:none !important;
+  border:0 !important;
+  border-radius:0;
+ }
+ .home-shell .renew-center section { padding:10px 0; }
+ .home-shell .renew-center section + section { padding:12px 0 0; }
+ .home-shell .renew-center header { margin-bottom:4px; }
+ .home-shell .renew-center .renew-line { padding:6px 0; }
+ .home-shell .renew-center .renew-totals { margin-bottom:4px; }
+ .home-shell .renew-center .renew-expand { min-height:38px; padding:5px 0; }
+ .spend-summary.app-theme-panel {
+  padding:8px 16px 6px; border-radius:13px;
+  background:var(--app-canvas) !important; border:0 !important;
+ }
+ .summary-period button { min-width:44px; font-size:13px; }
+ .summary-period { gap:16px; }
+ .summary-label [role="option"] span { white-space:normal; }
+ .summary-body { margin-top:1px; align-items:flex-start; flex-direction:column; gap:1px; }
+ .summary-statuses { gap:0 16px; }
+ .summary-status { font-size:13px; min-height:38px; }
+ .subscription-search { background:var(--app-control); border-color:transparent; }
+ .subscription-search input { font-size:16px; }
+ .subscription-tools { gap:4px 8px; }
+ .list-filter-trigger,.list-ai { display:flex; }
+ .list-filter-trigger { padding:0 5px; }
+ #list-filters { display:none; }
+ #list-filters[data-expanded=true] {
+  display:grid;
+  width:100%;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  background:var(--app-control);
+  border-radius:10px;
+ }
+ .subscription-tools .dashboard-sort-control button[aria-haspopup="listbox"] { font-size:13px; }
+ .subscription-tabs { justify-content:flex-start; gap:24px; }
+ .subscription-tabs button { font-size:13px; }
+ .subscription-tabs button[aria-pressed=true]::after { bottom:-1px; }
+}
+@media (max-width:359px) {
+ .home-shell { padding-inline:12px; }
+ .home-topbar.app-theme-topbar { margin-inline:-12px; padding-inline:12px 5px; }
+ .home-topbar h1 { font-size:17px; }
+ .spend-summary.app-theme-panel { padding-inline:12px; }
+ .summary-label .dashboard-select-glass button[aria-haspopup="listbox"] { padding-inline:5px; }
+ .summary-period { gap:12px; }
+ .summary-period button { font-size:12px; }
+ .home-shell .renew-center .renew-line { gap:6px; font-size:13px; }
+ .home-shell .renew-center .renew-line > time { width:50px; }
+ .home-shell [data-renewals=actions] .renew-line > svg { display:none; }
+ .subscription-tabs { gap:14px; }
+}
+
+/* A single title/price line per service. Cycle details remain available on open. */
+.subscription-item.app-theme-card,.subscription-add.app-theme-card {
+ border-radius:14px;
+ min-width:0;
+ padding:18px 20px 14px;
+ box-shadow:none !important;
+}
+.subscription-item { position:relative; cursor:pointer; }
+.subscription-main,.subscription-dates {
+ display:flex;
+ align-items:baseline;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:4px 12px;
+}
+.subscription-main {
+ font-size:17px;
+ font-weight:600;
+ line-height:1.45;
+ letter-spacing:-.02em;
+}
+.subscription-main h3 { overflow-wrap:anywhere; }
+.subscription-price { font-variant-numeric:tabular-nums; margin-left:auto; white-space:nowrap; max-width:100%; overflow-x:auto; }
+.subscription-price > span { font-size:13px; font-weight:400; color:var(--app-secondary); white-space:nowrap; }
+.subscription-dates { margin:7px 0 11px; font-size:13px; color:var(--app-secondary); }
+.subscription-dates [data-urgent=true] { color:#914900; }
+.dark .subscription-dates [data-urgent=true] { color:#f9bf76; }
+[data-trial-expired=true] .subscription-dates [data-urgent] { color:#b42344; }
+.dark [data-trial-expired=true] .subscription-dates [data-urgent] { color:#fda4af; }
+.subscription-meter { height:2px; border-radius:2px; background:var(--app-track); overflow:hidden; }
+.subscription-meter > div { height:100%; background:var(--app-muted); opacity:.75; border-radius:2px; }
+.subscription-item:not([data-trial-expired]) .subscription-meter > div { background:var(--home-accent); opacity:.86; }
+.subscription-item a { min-height:40px; font-size:13px; margin:3px 0 -6px; }
+.subscription-add { display:flex; align-items:center; justify-content:center; gap:8px; color:var(--app-secondary); font-size:14px; }
+.subscription-item + .subscription-add { min-height:88px; }
+@media (max-width:639px) {
+ .subscription-item.app-theme-card { padding:15px 16px 12px; }
+ .subscription-main { font-size:16px; }
+ .subscription-dates,.subscription-price > span { font-size:12px; }
+}

@@ -1,4 +1,5 @@
 import { PendingSyncOperation, Subscription, SyncSubscriptionsResult } from '../types';
+import { readRenewalPlan } from './renewalPlan';
 import { DEFAULT_CURRENCY } from './currency';
 import { normalizeSubscriptionRecord } from './subscriptionDomain';
 
@@ -18,6 +19,7 @@ export const normalizeSubscription = (subscription: Partial<Subscription>): Subs
  try {
   return normalizeSubscriptionRecord({
    ...subscription,
+   ...(subscription.renewalPlan && { renewalPlan: readRenewalPlan(subscription.renewalPlan) }),
    currency: subscription.currency || DEFAULT_CURRENCY,
    createdAt,
    updatedAt,
@@ -26,6 +28,7 @@ export const normalizeSubscription = (subscription: Partial<Subscription>): Subs
  } catch {
   return {
    ...subscription,
+   ...(subscription.renewalPlan && { renewalPlan: readRenewalPlan(subscription.renewalPlan) }),
    currency: subscription.currency || DEFAULT_CURRENCY,
    createdAt,
    updatedAt,

@@ -1,5 +1,6 @@
 import { Currency, Period, Subscription } from '../types';
 import { DEFAULT_LOCALE, SupportedLocale } from '../i18n/types';
+import { addBillingPeriodToDate, getDaysUntil } from './dates';
 import { formatCurrency } from './currency';
 import { normalizeLocale } from './locale';
 
@@ -144,3 +145,38 @@ export const buildTestNotificationContent = (
   group: copy.appName,
  };
 };
+
+// Receives the effective charge date for the subscriber's local day. Keep the old
+// global rule for unconfigured records, and coalesce coincident events so they
+// share the existing per-subscription delivery lock and history entry.
+export function buildScheduledReminder(
+ sub: Subscription,
+ globalDays: number,
+ timeZone: string,
+ locale: string,
+ now = new Date()
+) {
+ const plan = sub.renewalPlan;
+ const offsets = plan?.reminderDays ?? [globalDays];
+ const lines: string[] = [];
+ const zh = normalizeLocale(locale) === 'zh-CN';
+ const copy = resolveLocaleCopy(locale);
+ if (plan?.cancelBy && offsets.includes(getDaysUntil(plan.cancelBy, timeZone, now))) {
+  lines.push(sub.name + (zh ? ' 最晚取消日：' : ' · Cancel by ') + plan.cancelBy);
+ }
+ if (plan?.promoEndsOn && offsets.includes(getDaysUntil(plan.promoEndsOn, timeZone, now))) {
+  lines.push(sub.name + (zh ? ' 优惠到期：' : ' · Offer ends ') + plan.promoEndsOn);
+ }
+ // Short months and custom cycles may have several charges in the selected window.
+ const maxLead = plan?.reminderDays ? Math.max(...offsets) : 14;
+ for (let date = sub.nextPaymentDate; ; ) {
+  const lead = getDaysUntil(date, timeZone, now);
+  if (lead < 0 || lead > maxLead) break;
+  if (offsets.includes(lead)) lines.push(buildSubscriptionReminderContent(sub, lead, locale).body);
+  if (!plan?.reminderDays || sub.period === 'yearly' || sub.isTrial) break;
+  const next = addBillingPeriodToDate(date, sub.period, sub.customDate, sub.billingAnchorDay);
+  if (next <= date) break;
+  date = next;
+ }
+ return lines.length ? { title: copy.appName, group: copy.appName, body: lines.join('\n') } : null;
+}

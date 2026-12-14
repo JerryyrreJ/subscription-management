@@ -466,3 +466,43 @@ test('createServerBarkSender pins validated public IP to prevent DNS rebinding a
  );
  assert.equal(redirectOk, false);
 });
+
+test('per-service schedule coalesces deadlines, respects overrides, cancellation and daily locks without external delivery', async () => {
+ await withMockedNow('2026-04-04T09:00:00.000Z', async () => {
+  const sent: string[] = [];
+  const reserved: unknown[] = [];
+  const plan = { cancelBy: '2026-04-05', promoEndsOn: '2026-04-11', reminderDays: [7, 1, 0] };
+  const supabase = createFakeSupabaseClient((state: QueryState) => {
+   if (state.table === 'user_notification_settings' && state.operation === 'select') {
+    return { data: [createSettingsRow({ bark_history: { seen: '2026-04-04T08:00:00Z' } })], error: null };
+   }
+   if (state.table === 'subscriptions') return {
+    data: [
+     createSubscriptionRow({ id: 'combo', renewal_plan: plan, next_payment_date: '2026-04-11' }),
+     createSubscriptionRow({ id: 'custom', renewal_plan: { reminderDays: [1] } }),
+     createSubscriptionRow({ id: 'cancelled', renewal_plan: plan, status: 'cancelled' }),
+     createSubscriptionRow({ id: 'disabled', renewal_plan: plan, notification_enabled: false }),
+     createSubscriptionRow({ id: 'seen', renewal_plan: plan }),
+     createSubscriptionRow({ id: 'early', name: 'Annual', renewal_plan: plan, next_payment_date: '2026-09-01' }),
+    ], error: null,
+   };
+   if (state.table === 'notification_delivery_locks') reserved.push(state.payload);
+   return { data: null, error: null };
+  });
+  const handler = createScheduledNotificationsHandler({
+   createSupabase: () => supabase,
+   sendNotification: async (_url, _key, _title, body) => { sent.push(body); return true; },
+  });
+  const response = await handler(new Request('https://example.com/.netlify/functions/send-scheduled-notifications', {
+   method: 'POST', body: JSON.stringify({ next_run: '2026-04-04T10:00:00.000Z' }),
+  }));
+  assert.equal(response.status, 200);
+  assert.equal(sent.length, 2);
+  assert.equal(reserved.length, 2);
+  assert.match(sent[0], /Cancel by 2026-04-05/);
+  assert.match(sent[0], /Offer ends 2026-04-11/);
+  assert.match(sent[0], /renews in 7 days/);
+  assert.match(sent[1], /Annual/);
+  assert.doesNotMatch(sent[1], /renews/);
+ });
+});

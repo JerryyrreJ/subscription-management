@@ -1,3 +1,5 @@
+import { fromSubscriptionRow, toSubscriptionRow } from '../utils/subscriptionRow'
+export type { SupabaseSubscription } from '../utils/subscriptionRow'
 import { supabase } from '../lib/supabase'
 import { PendingSyncOperation, Subscription, SyncSubscriptionsResult, UploadLocalSubscriptionsResult } from '../types'
 import { config } from '../lib/config'
@@ -8,26 +10,6 @@ import {
  sortPendingOperations
 } from '../utils/subscriptionSync'
 import { scopeSubscriptionQueryToUser, scopeSubscriptionQueryToUserAndId } from '../utils/subscriptionTenantScope'
-import { normalizeSubscriptionRecord } from '../utils/subscriptionDomain'
-
-export interface SupabaseSubscription {
- id: string
- user_id: string
- name: string
- category: string
- amount: number
- currency: string
- period: string
- last_payment_date: string
- next_payment_date: string
- billing_anchor_day?: number | null
- custom_date?: string | null
- notification_enabled: boolean
- is_trial?: boolean
- trial_ends_on?: string | null
- created_at: string
- updated_at: string
-}
 
 export class SubscriptionService {
  private static async getAuthenticatedUserId(expectedUserId?: string): Promise<string> {
@@ -73,7 +55,7 @@ export class SubscriptionService {
  throw error
  }
 
- return data ? data.map(this.transformFromSupabase) : []
+ return data ? data.map(fromSubscriptionRow) : []
  }
 
  // 创建订阅
@@ -82,7 +64,7 @@ export class SubscriptionService {
  throw new Error('Cloud sync not available')
  }
 
- const supabaseData = this.transformToSupabase(subscription)
+ const supabaseData = toSubscriptionRow(subscription)
 
  const userId = await this.getAuthenticatedUserId(expectedUserId)
  console.log('Creating subscription for user:', userId)
@@ -104,7 +86,7 @@ export class SubscriptionService {
  throw error
  }
 
- return this.transformFromSupabase(data)
+ return fromSubscriptionRow(data)
  }
 
  // 更新订阅
@@ -114,7 +96,7 @@ export class SubscriptionService {
  }
 
  const userId = await this.getAuthenticatedUserId(expectedUserId)
- const supabaseData = this.transformToSupabase(subscription)
+ const supabaseData = toSubscriptionRow(subscription)
 
  const { data, error } = await scopeSubscriptionQueryToUserAndId(
   supabase
@@ -131,7 +113,7 @@ export class SubscriptionService {
  throw error
  }
 
- return this.transformFromSupabase(data)
+ return fromSubscriptionRow(data)
  }
 
  // 删除订阅
@@ -274,50 +256,6 @@ export class SubscriptionService {
  failedSubscriptions: subscriptions,
  mergedLocalState: subscriptions
  }
- }
- }
-
- // 数据格式转换：Supabase -> App
- private static transformFromSupabase(data: SupabaseSubscription): Subscription {
- return normalizeSubscriptionRecord({
- id: data.id,
- name: data.name,
- category: data.category,
- amount: Number(data.amount),
- currency: data.currency,
- period: data.period,
- lastPaymentDate: data.last_payment_date,
- nextPaymentDate: data.next_payment_date,
- billingAnchorDay: data.billing_anchor_day ?? undefined,
- customDate: data.custom_date,
- updatedAt: data.updated_at,
- notificationEnabled: data.notification_enabled ?? true, // 默认 true
- isTrial: Boolean(data.is_trial),
- trialEndsOn: data.trial_ends_on ?? undefined,
- createdAt: data.created_at
- })
- }
-
- // 数据格式转换：App -> Supabase
- private static transformToSupabase(subscription: Subscription | Omit<Subscription, 'id'>): Omit<SupabaseSubscription, 'id' | 'user_id' | 'created_at' | 'updated_at'> {
- const normalized = normalizeSubscriptionRecord({
-  ...subscription,
-  id: 'id' in subscription ? subscription.id : crypto.randomUUID(),
- })
-
- return {
- name: normalized.name,
- category: normalized.category,
- amount: normalized.amount,
- currency: normalized.currency,
- period: normalized.period,
- last_payment_date: normalized.lastPaymentDate,
- next_payment_date: normalized.nextPaymentDate,
- billing_anchor_day: normalized.billingAnchorDay ?? null,
- custom_date: normalized.customDate || null,
- notification_enabled: normalized.notificationEnabled ?? true,
- is_trial: normalized.isTrial ?? false,
- trial_ends_on: normalized.isTrial ? (normalized.trialEndsOn || normalized.nextPaymentDate) : null
  }
  }
 

@@ -173,6 +173,8 @@ const hasSameSubscriptionContent = (left: Subscription, right: Subscription): bo
   (left.billingAnchorDay ?? null) === (right.billingAnchorDay ?? null) &&
   (left.customDate || '') === (right.customDate || '') &&
   (left.notificationEnabled ?? true) === (right.notificationEnabled ?? true) &&
+  (left.status ?? 'active') === (right.status ?? 'active') &&
+  JSON.stringify(left.renewalPlan ?? {}) === JSON.stringify(right.renewalPlan ?? {}) &&
   Boolean(left.isTrial) === Boolean(right.isTrial) &&
   (left.trialEndsOn || '') === (right.trialEndsOn || '');
 };

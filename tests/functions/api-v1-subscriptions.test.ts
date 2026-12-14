@@ -940,7 +940,7 @@ test('rejects out-of-range pagination parameters', async () => {
 
 test('patches an unrelated field without re-validating pre-existing data', async () => {
   let updatePayload: Record<string, unknown> | undefined;
-  const legacyRow = { ...subscriptionRow, currency: 'KRW' };
+  const legacyRow = { ...subscriptionRow, currency: 'KRW', renewal_plan: { reminderDays: [1, 0] } };
   const database = createDatabase((state: QueryState) => {
     if (state.operation === 'select') {
       return { data: legacyRow, error: null };
@@ -968,6 +968,7 @@ test('patches an unrelated field without re-validating pre-existing data', async
 
   assert.equal(response.statusCode, 200);
   assert.equal(updatePayload?.currency, 'KRW');
+  assert.ok(!Object.hasOwn(updatePayload!, 'renewal_plan'), 'legacy REST and MCP writes must not clear an existing renewal plan');
   assert.equal(updatePayload?.notification_enabled, false);
 });
 

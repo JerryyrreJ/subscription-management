@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { CancellationControls } from './renewals/RenewalControls';
+import { isRunning } from '../utils/renewalAgenda';
 import { useModalScrollLock } from '../hooks/useModalScrollLock';
 import { X, Calendar, Tag, DollarSign, AlertTriangle, Loader2, CheckCircle2, Bell, BellOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Subscription } from '../types';
-import { formatDate } from '../utils/dates';
+import { formatDate, getBillingCycleUsage } from '../utils/dates';
 import { formatCurrency } from '../utils/currency';
 import { getCategoryDisplayName } from '../utils/categories';
 import { resolveSubscriptionRenewal, resolveTrialConversionDates } from '../utils/subscriptionRenewal';
@@ -14,6 +16,7 @@ interface SubscriptionDetailsModalProps {
  isOpen: boolean;
  onClose: () => void;
  onEdit: () => void;
+ onPlanChange: (record: Subscription) => Promise<void>;
  onDelete: () => void | Promise<void>;
  onConvertTrialToPaid?: (subscription: Subscription) => void | Promise<void>;
 }
@@ -23,11 +26,14 @@ export function SubscriptionDetailsModal({
  isOpen,
  onClose,
  onEdit,
+ onPlanChange,
  onDelete,
  onConvertTrialToPaid,
 }: SubscriptionDetailsModalProps) {
  useModalScrollLock(isOpen && Boolean(subscription));
  const { t } = useTranslation(['subscriptionDetails', 'subscriptionCard', 'addSubscription', 'categoryLabels', 'app']);
+ const { t: tr } = useTranslation('renewals');
+ const [isUpdatingPlan, setIsUpdatingPlan] = useState(false);
  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
  const [isDeleting, setIsDeleting] = useState(false);
  const [isConverting, setIsConverting] = useState(false);
@@ -44,7 +50,7 @@ export function SubscriptionDetailsModal({
   }
 
   const handleKeyDown = (event: KeyboardEvent) => {
-   if (event.key !== 'Escape' || isDeleting || isConverting) {
+   if (event.key !== 'Escape' || isDeleting || isConverting || isUpdatingPlan) {
     return;
    }
    // Ignore Escape if an edit sheet or another modal is stacked on top.
@@ -60,15 +66,16 @@ export function SubscriptionDetailsModal({
 
   document.addEventListener('keydown', handleKeyDown);
   return () => document.removeEventListener('keydown', handleKeyDown);
- }, [isConfirmingDelete, isConverting, isDeleting, isOpen, onClose, subscription]);
+ }, [isConfirmingDelete, isUpdatingPlan, isConverting, isDeleting, isOpen, onClose, subscription]);
 
  if (!isOpen || !subscription) return null;
 
  const renewal = resolveSubscriptionRenewal(subscription);
- const isTrial = isTrialSubscription(subscription);
+ const running = isRunning(subscription);
+ const isTrial = running && isTrialSubscription(subscription);
  const isTrialExpired = isTrial && renewal.daysUntilEffectiveNextPayment < 0;
  const convertedDates = isTrial ? resolveTrialConversionDates(subscription) : null;
- const busy = isDeleting || isConverting;
+ const busy = isDeleting || isConverting || isUpdatingPlan;
 
  const customDays = Number.parseInt(subscription.customDate || '', 10);
  const periodLabel = subscription.period === 'monthly'
@@ -83,7 +90,8 @@ export function SubscriptionDetailsModal({
      { count: customDays }
     )
     : t('addSubscription:periodCustom');
- const notificationsEnabled = subscription.notificationEnabled ?? true;
+ const cycle = getBillingCycleUsage(renewal.effectiveLastPaymentDate, renewal.effectiveNextPaymentDate);
+ const notificationsEnabled = running && (subscription.notificationEnabled ?? true);
 
  const handleConfirmDelete = async () => {
   if (busy) return;
@@ -163,12 +171,18 @@ export function SubscriptionDetailsModal({
  <div className="flex items-center space-x-3">
  <Calendar className="w-5 h-5 text-gray-400 dark:text-gray-500"/>
  <div className="space-y-1">
- <div className="text-gray-600 dark:text-gray-300">
- {t(isTrial ? 'subscriptionDetails:trialEndsOn' : 'subscriptionDetails:nextPayment', {
+ <div className="text-sm sm:text-base text-gray-600 dark:text-gray-300">
+ {!running ? tr(subscription.status === 'paused' ? 'paused' : 'inactive') : t(isTrial ? 'subscriptionDetails:trialEndsOn' : 'subscriptionDetails:nextPayment', {
   date: formatDate(renewal.effectiveNextPaymentDate),
  })}
  </div>
- {renewal.isAutoRenewed && (
+ {running && (
+  <div className="text-xs app-theme-text-muted">
+   {t(cycle.daysUsed === 1 ? 'subscriptionCard:daysUsedOne' : 'subscriptionCard:daysUsedOther', { count: cycle.daysUsed })} · {t(
+    cycle.daysTotal === 1 ? 'subscriptionCard:daysTotalOne' : 'subscriptionCard:daysTotalOther', { count: cycle.daysTotal })}
+  </div>
+ )}
+ {running && renewal.isAutoRenewed && (
   <div className="text-xs text-amber-600 dark:text-amber-400">
    {t('subscriptionDetails:autoRenewedHint', {
     storedDate: formatDate(renewal.storedNextPaymentDate),
@@ -180,7 +194,7 @@ export function SubscriptionDetailsModal({
 
  <div className="flex items-center space-x-3">
   {notificationsEnabled ? (
-   <Bell className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+   <Bell className="w-5 h-5 text-gray-500 dark:text-gray-400" />
   ) : (
    <BellOff className="w-5 h-5 text-gray-400 dark:text-gray-500" />
   )}
@@ -190,7 +204,15 @@ export function SubscriptionDetailsModal({
  </div>
 </div>
 
- {isTrial && onConvertTrialToPaid && convertedDates && !isConfirmingDelete && (
+ {!isConfirmingDelete && (
+  <CancellationControls key={subscription.id} sub={subscription} busy={busy} onChange={async record => {
+   setIsUpdatingPlan(true);
+   try { await onPlanChange(record); }
+   finally { setIsUpdatingPlan(false); }
+  }} />
+ )}
+
+ {isTrial && !subscription.renewalPlan?.cancellation && onConvertTrialToPaid && convertedDates && !isConfirmingDelete && (
   <div className={`mt-5 rounded-2xl border p-4 space-y-3 ${
    isTrialExpired
     ? 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/60'
@@ -268,7 +290,7 @@ export function SubscriptionDetailsModal({
   type="button"
   onClick={onEdit}
   disabled={busy}
-  className="px-4 py-2 bg-emerald-600 dark:bg-emerald-500 text-white rounded-2xl hover:bg-emerald-700 dark:hover:bg-emerald-600 transition-colors duration-200 disabled:opacity-50"
+  className="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 app-theme-text-primary hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50"
   >
   {t('subscriptionDetails:edit')}
   </button>

@@ -1,3 +1,5 @@
+import { renewals as enRenewals } from './locales/en/renewals';
+import { renewals as zhRenewals } from './locales/zh-CN/renewals';
 import { app as enApp } from './locales/en/app';
 import { auth as enAuth } from './locales/en/auth';
 import { categorySettings as enCategorySettings } from './locales/en/categorySettings';
@@ -45,6 +47,7 @@ import { userMenu as zhUserMenu } from './locales/zh-CN/userMenu';
 
 export const resources = {
  en: {
+  renewals: enRenewals,
   accountModals: enAccountModals,
   addSubscription: enAddSubscription,
   aiCapture: enAiCapture,
@@ -69,6 +72,7 @@ export const resources = {
   userMenu: enUserMenu,
  },
  'zh-CN': {
+  renewals: zhRenewals,
   accountModals: zhAccountModals,
   addSubscription: zhAddSubscription,
   aiCapture: zhAiCapture,

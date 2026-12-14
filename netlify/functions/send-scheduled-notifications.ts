@@ -10,7 +10,8 @@ import {
 } from './_shared/barkServerPush'
 import { formatDateOnly, getTodayDateOnly, normalizeTimeZone } from '../../src/utils/dates'
 import { cleanupNotificationHistoryEntries, mergeNotificationHistoryEntries, wasNotifiedToday } from '../../src/utils/notificationHistory'
-import { buildSubscriptionReminderContent } from '../../src/utils/notificationContent'
+import { readRenewalPlan } from '../../src/utils/renewalPlan'
+import { buildScheduledReminder } from '../../src/utils/notificationContent'
 import { DEFAULT_LOCALE } from '../../src/i18n/types'
 import { normalizeLocale } from '../../src/utils/locale'
 import { hasValidBarkConfig } from '../../src/utils/barkSettings'
@@ -37,6 +38,7 @@ interface Subscription {
   status?: string | null
   is_trial?: boolean | null
   trial_ends_on?: string | null
+  renewal_plan?: unknown
 }
 
 interface NotificationSettings {
@@ -349,35 +351,28 @@ export const createScheduledNotificationsHandler = (
           trial_ends_on: subscription.trial_ends_on ?? 'null'
         })}`)
 
-        // 跳过已过期或距离太远的订阅
-        if (daysUntil < 0 || daysUntil > 14) {
-          console.log(`[Scheduled Notifications] Skipping subscription outside reminder window ${buildSubscriptionLogContext(user_id, subscription, { days_until: daysUntil })}`)
-          continue
-        }
-
-        // 检查是否需要发送推送
-        if (daysUntil === bark_days_before && !wasNotifiedToday(subscription.id, updatedHistory, userTimeZone)) {
-          console.log(`[Scheduled Notifications] Subscription matched reminder condition ${buildSubscriptionLogContext(user_id, subscription, { days_until: daysUntil })}`)
-          console.log(`[Scheduled Notifications] Sending notification ${buildSubscriptionLogContext(user_id, subscription, { days_until: daysUntil })}`)
-
-          const { title, body, group } = buildSubscriptionReminderContent(
-            {
-              id: subscription.id,
-              name: subscription.name,
-              category: '',
-              amount: subscription.amount,
-              currency: subscription.currency as Currency,
-              period: subscription.period as Period,
-              lastPaymentDate: renewal.effectiveLastPaymentDate,
-              nextPaymentDate: renewedDate,
-              billingAnchorDay: subscription.billing_anchor_day ?? undefined,
-              customDate: subscription.custom_date,
-              isTrial,
-              trialEndsOn: subscription.trial_ends_on ?? undefined
-            },
-            daysUntil,
-            userLocale
-          )
+        const reminder = buildScheduledReminder(
+          {
+            id: subscription.id,
+            name: subscription.name,
+            category: '',
+            amount: subscription.amount,
+            currency: subscription.currency as Currency,
+            period: subscription.period as Period,
+            lastPaymentDate: renewal.effectiveLastPaymentDate,
+            nextPaymentDate: renewedDate,
+            billingAnchorDay: subscription.billing_anchor_day ?? undefined,
+            customDate: subscription.custom_date,
+            isTrial,
+            trialEndsOn: subscription.trial_ends_on ?? undefined,
+            renewalPlan: readRenewalPlan(subscription.renewal_plan)
+          },
+          bark_days_before,
+          userTimeZone,
+          userLocale
+        )
+        if (reminder && !wasNotifiedToday(subscription.id, updatedHistory, userTimeZone)) {
+          const { title, body, group } = reminder
           const deliveryDate = formatDateOnly(getTodayDateOnly(userTimeZone))
           let deliveryReserved = false
 
@@ -430,7 +425,7 @@ export const createScheduledNotificationsHandler = (
           }
         } else {
           // 不满足推送条件，输出原因
-          if (daysUntil !== bark_days_before) {
+          if (!reminder) {
             console.log(`[Scheduled Notifications] Subscription does not match reminder day ${buildSubscriptionLogContext(user_id, subscription, {
               days_until: daysUntil,
               bark_days_before: bark_days_before

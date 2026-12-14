@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { PlanFields } from '../renewals/RenewalControls';
+import { getActiveDataScope } from '../../utils/dataScope';
+import { isRunning } from '../../utils/renewalAgenda';
+import { readBillingAlias, saveBillingAlias, type RenewalPlan } from '../../utils/renewalPlan';
 import { Bell, BellOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Currency, Period, Subscription } from '../../types';
@@ -66,6 +70,11 @@ export function SubscriptionFormFields({
  existingSubscription,
 }: SubscriptionFormFieldsProps) {
  const { t } = useTranslation(['addSubscription', 'editSubscription', 'app', 'categoryLabels', 'categorySettings']);
+ const { t: tr } = useTranslation('renewals');
+ const [scope] = useState(getActiveDataScope);
+ const [plan, setPlan] = useState<RenewalPlan>(existingSubscription?.renewalPlan || {});
+ const [alias, setAlias] = useState(() => existingSubscription ? readBillingAlias(existingSubscription.id, scope) : '');
+ const inactive = Boolean(existingSubscription && !isRunning(existingSubscription));
  const [formData, setFormData] = useState<FormValues>(initialValues);
  const [categories, setCategories] = useState<string[]>(() => mergeCurrentCategory(getAllCategories(), initialValues.category));
  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -137,7 +146,7 @@ export function SubscriptionFormFields({
     ? t('addSubscription:trialEndsOnRequired')
     : t('addSubscription:nextPaymentDateRequired');
   } else if (
-   !(formData.isTrial && mode === 'edit') &&
+   !inactive && !(formData.isTrial && mode === 'edit') &&
    compareDateOnly(formData.nextPaymentDate, formatDateOnly(getTodayDateOnly())) < 0
   ) {
    errors.nextPaymentDate = formData.isTrial
@@ -237,8 +246,19 @@ export function SubscriptionFormFields({
    return;
   }
 
+  if (plan.cancelBy && plan.cancelBy > formData.nextPaymentDate && !inactive) {
+   setFormError(tr('dateError'));
+   return;
+  }
+  if (/[@:/]|\d{8}/.test(alias)) {
+   setFormError(tr('safeAlias'));
+   return;
+  }
+
   const payload = {
    ...formData,
+   // Keep an explicit cleared plan through offline JSON serialization.
+   renewalPlan: existingSubscription?.renewalPlan || Object.values(plan).some(value => value !== undefined) ? plan : undefined,
    name: formData.name.trim(),
    amount: Number(formData.amount),
    customDate: formData.period === 'custom' ? formData.customDate.trim() : undefined,
@@ -258,6 +278,7 @@ export function SubscriptionFormFields({
     ? updateSubscriptionRecord(existingSubscription, payload)
     : createSubscriptionRecord(payload);
    await onSubmit(record);
+   saveBillingAlias(record.id, alias, scope);
   } catch (error) {
    setFormError(translateSubscriptionFormError(getSubscriptionValidationMessage(error), t));
   } finally {
@@ -268,7 +289,7 @@ export function SubscriptionFormFields({
 
  const chipCategories = mergeCurrentCategory(categories, formData.category);
  const canToggleNotification = isNotificationReady || formData.notificationEnabled || Boolean(onOpenNotificationSettings);
- const allowPastTrialDate = formData.isTrial && mode === 'edit';
+ const allowPastTrialDate = inactive || (formData.isTrial && mode === 'edit');
 
  return (
   <form noValidate onSubmit={handleSubmit} className="space-y-5">
@@ -440,6 +461,8 @@ export function SubscriptionFormFields({
      error={fieldErrors.category}
      notice={categoryNotice ?? undefined}
     />
+
+    <PlanFields plan={plan} alias={alias} onAlias={setAlias} onChange={setPlan} />
 
     <div className="flex items-start gap-3 pt-1">
      <div className="flex-shrink-0 mt-0.5">

@@ -1,3 +1,4 @@
+import { renewalPlanSchema } from './renewalPlan';
 import { z } from 'zod';
 import type { Subscription } from '../types';
 import {
@@ -54,6 +55,7 @@ const subscriptionInputObject = z.object({
  nextPaymentDate: dateOnlySchema.optional(),
  billingAnchorDay: billingAnchorDaySchema,
  customDate: customDateSchema,
+ renewalPlan: renewalPlanSchema.optional(),
  notificationEnabled: z.boolean().default(true),
  status: z.enum(SUBSCRIPTION_STATUSES).default('active'),
  isTrial: z.boolean().default(false),
@@ -188,6 +190,9 @@ export const createSubscriptionRecord = (
 
  return {
   ...parsed,
+  // Legacy clients may change status without knowing about cancellation metadata.
+  ...(parsed.status !== 'cancelled' && parsed.renewalPlan?.cancellation === 'confirmed'
+   ? { renewalPlan: { ...parsed.renewalPlan, cancellation: undefined, accessUntil: undefined } } : {}),
   id: options.id || crypto.randomUUID(),
   lastPaymentDate,
   nextPaymentDate,

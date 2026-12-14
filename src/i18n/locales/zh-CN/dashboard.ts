@@ -1,4 +1,7 @@
 export const dashboard = {
+ period: '支出周期',
+ filters: '筛选排序',
+ filterActive: '已筛选',
  allCategories: '全部分类',
  sortPrice: '价格',
  sortName: '名称',
@@ -10,7 +13,8 @@ export const dashboard = {
  overview: '概览',
  monthly: '每月',
  yearly: '每年',
- totalCost: '{{mode}}总支出',
+ monthlyAverage: '月均支出',
+ annualEstimate: '预计年支出',
  activeCount: '{{count}} 个进行中',
  trialCountOne: '{{count}} 个试用中',
  trialCountOther: '{{count}} 个试用中',

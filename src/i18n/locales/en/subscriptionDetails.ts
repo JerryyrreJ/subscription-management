@@ -6,7 +6,7 @@ export const subscriptionDetails = {
  notificationsDisabled: 'Renewal reminders off',
  trialExpiredTitle: 'Free trial ended',
  trialActiveTitle: 'Free trial active',
- trialExpiredBody: 'This trial ended on {{date}}. Convert it to a paid subscription (next renewal {{nextDate}}) or delete it if you cancelled.',
+ trialExpiredBody: 'This trial ended on {{date}}. Convert it to a paid subscription (next renewal {{nextDate}}) or record your cancellation above.',
  trialConvertHint: 'Trial ends on {{date}}. Convert to a paid subscription to include it in spend totals (next renewal {{nextDate}}).',
  convertToPaid: 'Convert to Paid',
  convertingTrial: 'Converting...',

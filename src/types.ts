@@ -1,3 +1,4 @@
+import type { RenewalPlan } from './utils/renewalPlan';
 import type { SupportedLocale } from './i18n/types';
 
 export type Period = 'monthly' | 'yearly' | 'custom';
@@ -29,6 +30,7 @@ export interface Subscription {
  isTrial?: boolean;
  /** Trial end / first-charge date (YYYY-MM-DD). Ignored unless isTrial is true. */
  trialEndsOn?: string;
+ renewalPlan?: RenewalPlan;
 }
 
 export type PendingSyncOperationType = 'create' | 'update' | 'delete';

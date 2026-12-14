@@ -6,7 +6,7 @@ export const subscriptionDetails = {
  notificationsDisabled: '未开启到期提醒',
  trialExpiredTitle: '免费试用已结束',
  trialActiveTitle: '免费试用进行中',
- trialExpiredBody: '该试用已于 {{date}} 结束。如果仍在续费，可一键转为正式订阅（下次扣费 {{nextDate}}）；如已取消请直接删除。',
+ trialExpiredBody: '该试用已于 {{date}} 结束。如果仍在续费，可一键转为正式订阅（下次扣费 {{nextDate}}）；如已取消，可在上方记录并核实取消结果。',
  trialConvertHint: '试用将于 {{date}} 结束。转为正式订阅后将计入总支出统计（下次扣费 {{nextDate}}）。',
  convertToPaid: '转为正式订阅',
  convertingTrial: '转换中...',

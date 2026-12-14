@@ -1,3 +1,4 @@
+import { saveBillingAlias } from '../utils/renewalPlan'
 import { Dispatch, SetStateAction, useState, useCallback, useRef, useLayoutEffect } from 'react'
 import { User } from '@supabase/supabase-js'
 import { PendingSyncOperation, Subscription, SyncSubscriptionsResult } from '../types'
@@ -281,6 +282,7 @@ export function useSubscriptionSync(
     baseUpdatedAt: existing?.updatedAt, queuedAt: new Date().toISOString() })
   }
   refreshPendingCount(scope)
+  saveBillingAlias(id, '', scope)
   persistSubscriptions(scope, loadSubscriptions(scope).filter(sub => sub.id !== id))
  }, [isCurrentAccount, persistSubscriptions, refreshPendingCount, scheduleStatusReset, user])
 

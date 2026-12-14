@@ -1,4 +1,7 @@
 export const dashboard = {
+ period: 'Spending period',
+ filters: 'Filter & sort',
+ filterActive: 'Filter active',
  allCategories: 'All Categories',
  sortPrice: 'Price',
  sortName: 'Name',
@@ -10,7 +13,8 @@ export const dashboard = {
  overview: 'Overview',
  monthly: 'Monthly',
  yearly: 'Yearly',
- totalCost: 'Total {{mode}} cost',
+ monthlyAverage: 'Monthly avg.',
+ annualEstimate: 'Annual est.',
  activeCount: '{{count}} active',
  trialCountOne: '{{count}} trial',
  trialCountOther: '{{count}} trials',
