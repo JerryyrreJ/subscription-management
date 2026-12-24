@@ -172,6 +172,8 @@ function layout(options: {
   jsonLd?: unknown[];
   alternates?: LanguageAlternate[] | null;
   bodyClass?: string;
+  appHref?: string;
+  funnelRef?: string;
   content: string;
 }): string {
   const lang = options.lang ?? 'en';
@@ -181,6 +183,12 @@ function layout(options: {
   const copy = uiCopy(lang);
   const guidesHref = publicPath(blogPath(lang));
   const homeHref = isZhLang(lang) ? '/zh/' : '/';
+  const appHref = options.appHref ?? APP_ENTRY_URL;
+  const navFunnelAttr = options.funnelRef ? ' data-funnel-event="blog_nav_click"' : '';
+  const footerFunnelAttr = options.funnelRef ? ' data-funnel-event="blog_footer_click"' : '';
+  const funnelScript = options.funnelRef
+    ? renderFunnelBeaconScript(options.funnelRef)
+    : '';
   const jsonLdBlocks = (options.jsonLd ?? [])
     .map(block => `<script type="application/ld+json">${jsonLd(block)}</script>`)
     .join('\n    ');
@@ -219,16 +227,16 @@ function layout(options: {
       </a>
       <nav aria-label="${escapeHtml(copy.guides)}">
         <a href="${guidesHref}"${options.canonical === canonicalUrl(guidesHref) ? ' aria-current="page"' : ''}>${escapeHtml(copy.guides)}</a>
-        <a class="button" href="${escapeHtml(APP_ENTRY_URL)}">${escapeHtml(copy.openApp)}</a>
+        <a class="button" href="${escapeHtml(appHref)}"${navFunnelAttr}>${escapeHtml(copy.openApp)}</a>
       </nav>
     </header>
     <main id="content">
       ${options.content}
     </main>
     <footer class="site-footer">
-      <p><a href="${guidesHref}">${escapeHtml(copy.guides)}</a> · <a href="${escapeHtml(APP_ENTRY_URL)}">${escapeHtml(copy.openAppFooter)}</a></p>
+      <p><a href="${guidesHref}">${escapeHtml(copy.guides)}</a> · <a href="${escapeHtml(appHref)}"${footerFunnelAttr}>${escapeHtml(copy.openAppFooter)}</a></p>
       <p class="muted">${escapeHtml(copy.footerNote)}</p>
-    </footer>
+    </footer>${funnelScript}
   </body>
 </html>
 `;
@@ -328,11 +336,20 @@ function faqJsonLd(canonical: string, faqs: FaqItem[]): Record<string, unknown> 
   };
 }
 
+function postAttributionRef(post: BlogPost): string {
+  return `${isZhLang(post.lang) ? 'zh-blog-' : 'blog-'}${post.slug}`;
+}
+
 function appEntryWithRef(ref: string): string {
   const [base, hash] = APP_ENTRY_URL.split('#');
   const separator = base.includes('?') ? '&' : '?';
   const suffix = hash !== undefined ? `#${hash}` : '';
   return `${base}${separator}ref=${encodeURIComponent(ref)}${suffix}`;
+}
+
+function renderFunnelBeaconScript(ref: string): string {
+  const safeRef = jsonLd(ref);
+  return `\n    <script>(function(){try{if(navigator.webdriver)return;var r=${safeRef};var send=function(e){try{var p=JSON.stringify({ref:r,event:e});if(navigator.sendBeacon){navigator.sendBeacon('/api/funnel',new Blob([p],{type:'application/json'}));}}catch(_){}};var k='sr:bv:'+r;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');send('blog_view');}document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('a[data-funnel-event]'):null;if(t){var name=t.getAttribute('data-funnel-event');if(name)send(name);}},true);}catch(_){}})();</script>`;
 }
 
 function clusterToCta(cluster?: BlogCluster): Exclude<BlogCtaVariant, 'none'> {
@@ -460,8 +477,10 @@ export function renderPostCta(post: BlogPost): string {
 
   const lang = uiLang(post.lang);
   const template = getCtaTemplate(variant, lang);
-  const ref = `${isZhLang(post.lang) ? 'zh-blog-' : 'blog-'}${post.slug}`;
+  const ref = postAttributionRef(post);
   const appHref = appEntryWithRef(ref);
+  const ctaFunnelAttr =
+    post.status === 'published' ? ' data-funnel-event="blog_cta_click"' : '';
   const secondary =
     template.secondaryLabel && template.secondaryHref
       ? `<a class="cta-secondary" href="${escapeHtml(template.secondaryHref)}">${escapeHtml(template.secondaryLabel)}</a>`
@@ -472,10 +491,42 @@ export function renderPostCta(post: BlogPost): string {
   <p class="cta-title"><strong>${escapeHtml(template.title)}</strong></p>
   <p>${escapeHtml(template.body)}</p>
   <div class="cta-actions">
-    <a class="button" href="${escapeHtml(appHref)}">${escapeHtml(template.primaryLabel)}</a>
+    <a class="button" href="${escapeHtml(appHref)}"${ctaFunnelAttr}>${escapeHtml(template.primaryLabel)}</a>
     ${secondary}
   </div>
 </aside>`;
+}
+
+export function renderMidArticleNudge(post: BlogPost): string {
+  const variant = post.cta ?? clusterToCta(post.cluster);
+  if (
+    post.status !== 'published' ||
+    variant === 'none' ||
+    (post.cluster !== 'trials-refunds' && post.cluster !== 'audit-cleanup')
+  ) {
+    return '';
+  }
+
+  const ref = postAttributionRef(post);
+  const appHref = appEntryWithRef(ref);
+  if (uiLang(post.lang) === 'zh') {
+    return `<aside class="mid-nudge" aria-label="试用与续费提醒提示">
+  <p>刚处理完这一笔？顺手把手里其他还在试用的服务记下到期日，到期前自动提醒，不绑银行卡 → <a href="${escapeHtml(appHref)}" data-funnel-event="blog_mid_click">打开 SteadyRenew</a></p>
+</aside>`;
+  }
+
+  return `<aside class="mid-nudge" aria-label="Trial reminder tip">
+  <p>Done canceling this one? Log other active free trials in your browser before the next 24-hour renewal window hits → <a href="${escapeHtml(appHref)}" data-funnel-event="blog_mid_click">Open SteadyRenew</a></p>
+</aside>`;
+}
+
+function injectMidArticleNudge(bodyHtml: string, nudgeHtml: string): string {
+  if (!nudgeHtml) return bodyHtml;
+  const h2Matches = [...bodyHtml.matchAll(/<h2\b[^>]*>/gi)];
+  if (h2Matches.length < 4) return bodyHtml;
+  const insertAt = h2Matches[3]?.index;
+  if (insertAt === undefined) return bodyHtml;
+  return `${bodyHtml.slice(0, insertAt)}${nudgeHtml}\n${bodyHtml.slice(insertAt)}`;
 }
 
 function injectCtaBeforeFaq(bodyHtml: string, ctaHtml: string): string {
@@ -582,7 +633,10 @@ export function renderBlogPost(
   const documentTitle = post.seoTitle?.trim() || post.title;
   const logoUrl = `${CANONICAL_ORIGIN}/icon.png`;
   const articleImage = resolvePostImage(post.image, post.lang);
-  const bodyWithCta = injectCtaBeforeFaq(post.bodyHtml, renderPostCta(post));
+  const funnelRef = post.status === 'published' ? postAttributionRef(post) : undefined;
+  const appHref = funnelRef ? appEntryWithRef(funnelRef) : APP_ENTRY_URL;
+  const bodyWithNudge = injectMidArticleNudge(post.bodyHtml, renderMidArticleNudge(post));
+  const bodyWithCta = injectCtaBeforeFaq(bodyWithNudge, renderPostCta(post));
   const clusterRelatedHtml = renderClusterRelated(post, allPosts);
   const tocHtml = renderToc(extractHeadings(post.bodyHtml), copy.tocLabel);
   const quickAnswerHtml = renderQuickAnswer(post.summary, copy.quickAnswerLabel);
@@ -638,6 +692,8 @@ export function renderBlogPost(
     jsonLd,
     alternates,
     bodyClass: 'blog-body article-body',
+    appHref,
+    funnelRef,
     content: `
       <article class="article">
         <header class="page-header">

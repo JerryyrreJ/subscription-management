@@ -396,6 +396,26 @@ h1 {
   font-weight: 600;
 }
 
+.mid-nudge {
+  margin: 1.5rem 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent-strong);
+  border-radius: 0 12px 12px 0;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.mid-nudge p {
+  margin: 0;
+}
+
+.mid-nudge a {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .related-cluster {
   margin: 0 0 56px;
   padding-top: 24px;

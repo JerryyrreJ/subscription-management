@@ -105,8 +105,8 @@ export default function LandingPage({
   }, [theme]);
 
   useEffect(() => {
-    const pageTitle = pricingOnly ? `${c.pricing} — SteadyRenew` : c.title;
-    const pageDescription = pricingOnly ? c.priceIntro : c.description;
+    const pageTitle = pricingOnly ? c.pricingSeoTitle : c.title;
+    const pageDescription = pricingOnly ? c.pricingSeoDescription : c.description;
     document.documentElement.lang = language;
     document.title = pageTitle;
     document

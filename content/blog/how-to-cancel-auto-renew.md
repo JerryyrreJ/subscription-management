@@ -1,11 +1,12 @@
 ---
 title: "自动扣费在哪里看、怎么关？微信 / 支付宝 / Apple / Google 入口速查（2026）"
-seoTitle: "微信/支付宝/Apple/Google 自动扣费怎么关？入口速查"
+seoTitle: "自动扣费开关在哪？微信/支付宝/Apple 解约入口速查（2026）"
 slug: how-to-cancel-auto-renew
-description: "自动扣费在哪看：微信在支付设置→自动续费，支付宝在免密支付/自动扣款，Apple 在设置→订阅，Google Play 在付款和订阅。按渠道一次查全，不用的当场关。"
+description: "自动扣费开关在哪里设置、怎么查我的自动扣费项目并解约？附微信支付（含2026年底免密核对提醒）、支付宝、Apple 与 Google Play 最新关闭步骤，按渠道一次清完。"
+summary: "自动扣费开关都在当初付款的支付通道里，不在被卸载的 App 里：微信在「我 → 服务 → 钱包 → 支付设置 → 自动续费/免密支付」，支付宝在「支付设置 → 免密支付/自动扣款」，Apple 在「设置 → 你的姓名 → 订阅」，Google Play 在「付款和订阅 → 订阅」。逐个渠道关闭并确认状态变为已解约即可停扣。"
 status: published
 date: 2026-09-16
-updated: 2026-11-12
+updated: 2026-12-24
 lang: zh
 cluster: audit-cleanup
 cta: audit
@@ -31,6 +32,8 @@ canonical: https://steadyrenew.com/zh/blog/how-to-cancel-auto-renew/
 ## 微信：自动续费 / 免密支付
 
 按上表进到列表后，点开不想继续订的项目，选「关闭扣费服务」就行。如果看到某笔陌生的历史扣款想弄明白来龙去脉，可以点进项目详情里的「扣费记录」查到原始订单，再顺着上面的商户信息找客服。
+
+2026 年 12 月微信支付进一步更新了免密服务运营规则，对商户扣款提醒和签约合规要求更严格；但对个人用户来说，最稳妥的做法依然是隔一两个月主动进一次「支付设置 → 自动续费 / 免密支付」，把不再使用的项目当场关掉，不要等扣款消息弹出再处理。
 
 官方说明：[微信支付如何关闭自动扣费（腾讯客服）](https://kf.qq.com/touch/faq/181128RJFBFJ1811282QZ7Bn.html)
 
@@ -106,9 +109,14 @@ canonical: https://steadyrenew.com/zh/blog/how-to-cancel-auto-renew/
 
 这取决于当初签约的扣款通道：如果是通过苹果 App Store 扣费，可以尽快在 `reportaproblem.apple.com` 提交退款申请；如果是 Google Play 扣费，需在订单页或帮助中心提交申请；如果是微信或支付宝直连的第三方会员，则需要先在支付记录里找到商户客服电话或在线入口协商退费，同时立刻关闭后续免密协议。
 
+### 怎么查看「我的自动扣费」全部签约项目？
+
+目前没有哪个 App 能一键汇总全部平台的代扣协议，需要按 4 个通道分别查看：微信在「我 → 服务 → 钱包 → 支付设置 → 自动续费 / 免密支付」，支付宝在「我的 → 设置 → 支付设置 → 免密支付/自动扣款」，Apple 在「设置 → 你的姓名 → 订阅」，Google Play 在「Play 商店右上角头像 → 付款和订阅 → 订阅」。有多个账号（如美区/港区 Apple ID 或备用 Gmail）时记得切换账号各查一遍。
+
 ## 相关阅读
 
 - [苹果自动扣费怎么查明细、申请退款？APPLE.COM/BILL 自助退订指南](https://steadyrenew.com/zh/blog/apple-subscription-refund-guide/)：账单只写 `APPLE.COM/BILL` 时怎么查出具体软件、先关续费再申请退款。
+- [订阅到期提醒用什么最稳？日历、提醒事项、Bark 与订阅记录软件对比（2026）](https://steadyrenew.com/zh/blog/subscription-renewal-reminder-methods-comparison/)：退完不用的会员后，怎么选最适合自己的订阅记录与到期提醒工具。
 - [ChatGPT、Claude、Cursor 等海外软件订阅怎么盘点？多币种折算与防忘续费指南](https://steadyrenew.com/zh/blog/track-ai-and-overseas-subscriptions/)：海外 AI 与工具订阅散落在不同付款渠道和币种时怎么一次理清。
 - [怎么用 Bark 给订阅续费和免费试用设到期推送提醒（iPhone 免后台方案）](https://steadyrenew.com/zh/blog/bark-subscription-renewal-alerts/)：配合 Apple 原生推送在试用到期或年费扣款前几天收到提醒。
 - [How to do a subscription audit（英文）](https://steadyrenew.com/blog/how-to-do-a-subscription-audit/)：花半小时把银行卡、应用商店和钱包里的周期扣款一次盘清。

@@ -5,7 +5,7 @@ slug: bark-subscription-renewal-alerts
 description: "表格记了订阅却忘了看？用开源 iPhone 推送工具 Bark 接通服务端定时检测，无需常驻后台，在免费试用和年费订阅扣款前几天准时收到苹果系统弹窗提醒。"
 summary: "Bark 通过苹果官方 APNs 通道把提醒推到 iPhone 锁屏，不需要在手机上常驻订阅软件后台。在 Bark 复制专属推送 URL 后，粘贴到支持定时检测的服务端设置页并把提前量设为 3 天左右，即可在免费试用转正或年费续期前收到系统弹窗。"
 date: 2026-11-15
-updated: 2026-12-14
+updated: 2026-12-24
 status: published
 lang: zh
 cluster: audit-cleanup
@@ -80,6 +80,7 @@ canonical: https://steadyrenew.com/zh/blog/bark-subscription-renewal-alerts/
 ## 相关阅读
 
 - [自动扣费在哪里看、怎么关？微信 / 支付宝 / Apple / Google 入口速查（2026）](https://steadyrenew.com/zh/blog/how-to-cancel-auto-renew/)
+- [订阅到期提醒用什么最稳？日历、提醒事项、Bark 与订阅记录软件对比（2026）](https://steadyrenew.com/zh/blog/subscription-renewal-reminder-methods-comparison/)
 - [苹果自动扣费怎么查明细、申请退款？APPLE.COM/BILL 自助退订指南](https://steadyrenew.com/zh/blog/apple-subscription-refund-guide/)
 - [ChatGPT、Claude、Cursor 等海外软件订阅怎么盘点？多币种折算与防忘续费指南](https://steadyrenew.com/zh/blog/track-ai-and-overseas-subscriptions/)
 - [How to choose a subscription tracker without linking your bank（英文）](https://steadyrenew.com/blog/best-subscription-trackers-without-bank-login/)

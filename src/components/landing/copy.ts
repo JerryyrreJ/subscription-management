@@ -2,6 +2,8 @@ export const landingCopy = {
   en: {
     title: 'SteadyRenew — Track subscriptions and renewal dates',
     description: 'See upcoming subscription charges by currency over the next 7 or 30 days. Track trial end dates and cancellation deadlines without linking your bank.',
+    pricingSeoTitle: 'Pricing: Free Plan & $9 One-Time Premium — SteadyRenew',
+    pricingSeoDescription: 'Track unlimited subscriptions free with cloud sync, Bark reminders, API and MCP, or unlock 300 monthly AI captures and PDF reports for a $9 one-time fee.',
     skip: 'Skip to content',
     features: 'Features', pricing: 'Pricing', guides: 'Blog', docs: 'Docs', open: 'Open app',
     headline: 'What renews next?',
@@ -73,6 +75,8 @@ export const landingCopy = {
   'zh-CN': {
     title: 'SteadyRenew — 记录订阅开销和续费日期',
     description: '按币种查看未来 7 天或 30 天的预计扣款，记下试用结束和最晚取消的日期。无需绑定银行卡。',
+    pricingSeoTitle: '价格方案：免费版与 $9 一次买断终身高级版 — SteadyRenew',
+    pricingSeoDescription: '免费版支持不限订阅数、多币种统计、云同步、Bark 提醒与 API/MCP；升级 $9 美元一次买断终身高级版，解锁每月 300 次 AI 录入与 A4 PDF 报表。',
     skip: '跳转到正文', features: '功能', pricing: '价格', guides: '博客', docs: '文档', open: '进入应用',
     headline: '哪些订阅快要续费了？',
     intro: '按币种查看未来 7 天或 30 天的预计扣款。\n试用哪天结束、最晚哪天取消，一眼就知道。',

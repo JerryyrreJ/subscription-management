@@ -59,6 +59,40 @@ export const isNetworkFetchError = (error: unknown, seen = new Set<unknown>()): 
   return false;
 };
 
+export const parseJsonObject = (
+  body: string | null,
+  fixes: { objectFix?: string; syntaxFix?: string } = {}
+): Record<string, unknown> => {
+  if (!body) {
+    return {};
+  }
+
+  try {
+    const parsed = JSON.parse(body) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new HttpError(
+        400,
+        'invalid_json',
+        'Request body must be a JSON object',
+        {},
+        fixes.objectFix ? { suggestedFix: fixes.objectFix } : {}
+      );
+    }
+    return parsed as Record<string, unknown>;
+  } catch (error) {
+    if (error instanceof HttpError) {
+      throw error;
+    }
+    throw new HttpError(
+      400,
+      'invalid_json',
+      'Request body must be valid JSON',
+      {},
+      fixes.syntaxFix ? { suggestedFix: fixes.syntaxFix } : {}
+    );
+  }
+};
+
 export const jsonResponse = (
   statusCode: number,
   body: unknown,

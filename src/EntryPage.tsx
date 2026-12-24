@@ -4,6 +4,7 @@ import { getPublicPage } from './utils/publicPages';
 import { setStoredLocale } from './utils/locale';
 import { isApplicationEntry, resolveAppUrl } from './utils/siteRouting';
 import { captureEntryAttribution } from './utils/attribution';
+import { sendFunnelEventOncePerRef } from './utils/funnel';
 import { rememberApplicationEntry, shouldOpenApplication } from './lib/entryPreference';
 
 import type { LegalKind, LegalLocale } from './components/legal/content';
@@ -36,7 +37,10 @@ if (applicationEntry && window.location.pathname === '/') {
   );
 }
 if (typeof window !== 'undefined') {
-  captureEntryAttribution();
+  const attributedRef = captureEntryAttribution();
+  if (applicationEntry && attributedRef) {
+    sendFunnelEventOncePerRef('app_entry_attributed', attributedRef);
+  }
 }
 
 let ResolvedLandingPage: ComponentType<LandingPageProps> | null = null;

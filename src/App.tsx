@@ -34,6 +34,8 @@ import { useSubscriptionSync } from './hooks/useSubscriptionSync';
 import { useInitialAccountSync } from './hooks/useInitialAccountSync';
 import { useCategorySync } from './hooks/useCategorySync';
 import { loadSubscriptions } from './utils/storage';
+import { getStoredAttributionRef } from './utils/attribution';
+import { sendFunnelEventOncePerRef } from './utils/funnel';
 import { getCategoryDisplayName, getVisibleCategories, loadCategories } from './utils/categories';
 import { CategoryService } from './services/categoryService';
 import {
@@ -626,6 +628,7 @@ const [exchangeRateError, setExchangeRateError] = useState<string | undefined>()
  const handleAddSubscription = async (subscription: Subscription) => {
  try {
  await createSubscription(subscription);
+ sendFunnelEventOncePerRef('first_sub_created', getStoredAttributionRef());
  setIsAddModalOpen(false);
  } catch (error) {
  console.error('Failed to add subscription:', error);

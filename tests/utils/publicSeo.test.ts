@@ -86,6 +86,7 @@ test('llms.txt is plain text and only links to pages that exist in this repo', (
     'https://steadyrenew.com/zh/blog/',
     'https://steadyrenew.com/blog/how-to-do-a-subscription-audit/',
     'https://steadyrenew.com/blog/best-subscription-trackers-without-bank-login/',
+    'https://steadyrenew.com/blog/free-subscription-tracker/',
     'https://steadyrenew.com/blog/rocket-money-alternatives-without-bank-login/',
     'https://steadyrenew.com/blog/copilot-monarch-alternatives-for-subscriptions/',
     'https://steadyrenew.com/blog/bobby-app-alternatives/',
@@ -100,6 +101,7 @@ test('llms.txt is plain text and only links to pages that exist in this repo', (
     'https://steadyrenew.com/zh/blog/apple-subscription-refund-guide/',
     'https://steadyrenew.com/zh/blog/track-ai-and-overseas-subscriptions/',
     'https://steadyrenew.com/zh/blog/bark-subscription-renewal-alerts/',
+    'https://steadyrenew.com/zh/blog/subscription-renewal-reminder-methods-comparison/',
     'https://steadyrenew.com/docs/en/api/overview',
     'https://steadyrenew.com/docs/en/user-guide/agent-setup',
     'https://steadyrenew.com/docs/zh-CN/api/overview',
@@ -113,6 +115,7 @@ test('llms.txt is plain text and only links to pages that exist in this repo', (
     assert.ok(body.includes(url), url);
   }
   assert.match(toml, /for = "\/llms\.txt"/);
+  assert.match(toml, /from = "\/api\/funnel"\s+to = "\/.netlify\/functions\/funnel-event"/);
   assert.match(toml, /for = "\/sitemap\.xml"/);
   assert.match(toml, /for = "\/robots\.txt"/);
   assert.match(toml, /for = "\/assets\/\*"/);

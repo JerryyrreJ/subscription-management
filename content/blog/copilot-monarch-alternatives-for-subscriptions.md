@@ -70,6 +70,7 @@ Because manual trackers record what each merchant actually bills rather than scr
 
 ## Related reading
 
+- [Free subscription trackers in 2026: what’s actually $0 vs. paywalled](https://steadyrenew.com/blog/free-subscription-tracker/)
 - [Rocket Money alternatives that don’t ask for your bank login](https://steadyrenew.com/blog/rocket-money-alternatives-without-bank-login/)
 - [How to choose a subscription tracker without linking your bank](https://steadyrenew.com/blog/best-subscription-trackers-without-bank-login/)
 - [Bobby app alternatives for iPhone, Android, and desktop web](https://steadyrenew.com/blog/bobby-app-alternatives/)

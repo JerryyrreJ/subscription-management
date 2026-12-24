@@ -4,6 +4,7 @@ seoTitle: "Google Play Free Trial Charged You? Cancel & Request a Refund"
 slug: google-play-free-trial-cancel-refund
 description: "Forgot to cancel a Google Play free trial before billing hit? Identify GOOGLE * card charges, cancel auto-renew in Play Store or web, and request a Google Play refund."
 date: 2026-11-15
+updated: 2026-12-24
 status: published
 lang: en
 cluster: trials-refunds
@@ -94,5 +95,8 @@ Usually no. When you cancel an ordinary paid subscription without a refund, acce
 
 - [Charged after an Apple free trial? How to check what billed you and request a refund](https://steadyrenew.com/blog/apple-free-trial-charge-refund/)
 - [How to find and cancel PayPal automatic payments (billing agreements)](https://steadyrenew.com/blog/paypal-automatic-payments-cancel-find/)
+- [Free subscription trackers in 2026: what’s actually $0 vs. paywalled](https://steadyrenew.com/blog/free-subscription-tracker/)
+- [How to choose a subscription tracker without linking your bank](https://steadyrenew.com/blog/best-subscription-trackers-without-bank-login/)
+- [Rocket Money alternatives that don’t ask for your bank login](https://steadyrenew.com/blog/rocket-money-alternatives-without-bank-login/)
 - [How to do a subscription audit (keep / cancel / remind)](https://steadyrenew.com/blog/how-to-do-a-subscription-audit/)
 - [自动扣费在哪里看、怎么关？微信 / 支付宝 / Apple / Google 入口速查（中文）](https://steadyrenew.com/zh/blog/how-to-cancel-auto-renew/)

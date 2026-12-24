@@ -5,7 +5,7 @@ slug: track-ai-subscriptions-chatgpt-claude-cursor
 description: "Stop paying for overlapping $20 AI plans, forgotten annual upgrades, and silent API auto-reloads. Audit and track ChatGPT, Claude, Cursor, and API tools in one list."
 summary: "AI subscriptions creep up because consumer chat seats ($20/month), temporary $100–$200 coding upgrades, mobile in-app purchases, and API auto-recharge thresholds live on separate billing rails. Audit five billing channels first, disable silent API auto-top-ups, and track fixed seats with pre-renewal alerts in one currency view."
 date: 2026-11-15
-updated: 2026-12-14
+updated: 2026-12-24
 status: published
 lang: en
 cluster: multi-currency-ai
@@ -88,5 +88,7 @@ Log each tool in its real invoice currency inside a spreadsheet or a no-bank-log
 - [How to create an annual software subscription expense report (spreadsheet or A4 PDF)](https://steadyrenew.com/blog/software-subscription-expense-report-pdf/)
 - [How to catch subscription price increases before annual plans auto-renew](https://steadyrenew.com/blog/track-subscription-price-increases/)
 - [How to choose a subscription tracker without linking your bank](https://steadyrenew.com/blog/best-subscription-trackers-without-bank-login/)
+- [Free subscription trackers in 2026: what’s actually $0 vs. paywalled](https://steadyrenew.com/blog/free-subscription-tracker/)
+- [Copilot Money and Monarch alternatives when you only want to track subscriptions](https://steadyrenew.com/blog/copilot-monarch-alternatives-for-subscriptions/)
 - [Bobby app alternatives for iPhone, Android, and desktop web](https://steadyrenew.com/blog/bobby-app-alternatives/)
 - [How to do a subscription audit (keep / cancel / remind)](https://steadyrenew.com/blog/how-to-do-a-subscription-audit/)

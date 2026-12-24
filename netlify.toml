@@ -231,6 +231,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/funnel"
+  to = "/.netlify/functions/funnel-event"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/.well-known/oauth-protected-resource"
   to = "/.netlify/functions/oauth-protected-resource"
   status = 200

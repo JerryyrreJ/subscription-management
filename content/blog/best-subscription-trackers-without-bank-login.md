@@ -35,7 +35,7 @@ Here is how the four realistic manual setups actually differ day to day:
 | **Wallos** (open source) | Self-hosted web (Docker) | None | Free (you pay for your VPS/homelab) | Developers already running Docker | You maintain upgrades, HTTPS, and backups yourself |
 | **Browser-first manual tracker** (e.g., [SteadyRenew](https://steadyrenew.com/app)) | Any desktop or mobile browser | None | Free ($0) or $9 USD once for Premium | Mixed devices, multi-currency lists, AI/SaaS heavy users | Manual initial audit; push alerts currently use Bark (iOS) |
 
-If you are specifically leaving a bank-linked app like Rocket Money and want a deeper app-by-app breakdown, see our [Rocket Money alternatives without bank login](https://steadyrenew.com/blog/rocket-money-alternatives-without-bank-login/) comparison.
+If you are specifically leaving a bank-linked app like Rocket Money and want a deeper app-by-app breakdown, see our [Rocket Money alternatives without bank login](https://steadyrenew.com/blog/rocket-money-alternatives-without-bank-login/) comparison—or if your priority is avoiding 3–5 item caps and paywalled alerts, see our breakdown of [truly free subscription trackers](https://steadyrenew.com/blog/free-subscription-tracker/).
 
 ### Stick with a spreadsheet when your list is small
 
@@ -101,6 +101,7 @@ SteadyRenew stores your list locally in your browser by default with no sign-up 
 
 ## Related reading
 
+- [Free subscription trackers in 2026: what’s actually $0 vs. paywalled](https://steadyrenew.com/blog/free-subscription-tracker/)
 - [Rocket Money alternatives that don’t ask for your bank login](https://steadyrenew.com/blog/rocket-money-alternatives-without-bank-login/)
 - [Copilot Money and Monarch alternatives when you only want to track subscriptions](https://steadyrenew.com/blog/copilot-monarch-alternatives-for-subscriptions/)
 - [Bobby app alternatives for iPhone, Android, and desktop web](https://steadyrenew.com/blog/bobby-app-alternatives/)

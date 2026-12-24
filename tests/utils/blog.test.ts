@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractFaqs, extractHeadings, markdownToHtml, parseFrontmatter, safeHref, toFrontmatter } from '../../scripts/blog/markdown.ts';
@@ -134,9 +134,9 @@ test('public blog files list app and posts under the canonical host', () => {
   assert.equal(zhPost.status, 'published');
   assert.equal(zhPost.lang, 'zh');
   assert.match(zhPost.title, /^自动扣费在哪里看、怎么关/);
-  assert.equal(zhPost.seoTitle, '微信/支付宝/Apple/Google 自动扣费怎么关？入口速查');
+  assert.equal(zhPost.seoTitle, '自动扣费开关在哪？微信/支付宝/Apple 解约入口速查（2026）');
   assert.equal(zhPost.date, '2026-09-16');
-  assert.equal(zhPost.updated, '2026-11-12');
+  assert.equal(zhPost.updated, '2026-12-24');
   assert.ok(zhPost.faqs.length >= 3);
 
   const index = files['blog/index.html'];
@@ -172,9 +172,9 @@ test('public blog files list app and posts under the canonical host', () => {
   assert.match(zhArticle, /<html lang="zh">/);
   assert.match(zhArticle, /<a class="brand" href="\/zh\/">/);
   assert.match(zhArticle, /href="\/zh\/blog\/"/);
-  assert.match(zhArticle, /<title>微信\/支付宝\/Apple\/Google 自动扣费怎么关？入口速查 · SteadyRenew<\/title>/);
-  assert.match(zhArticle, /property="og:title" content="微信\/支付宝\/Apple\/Google 自动扣费怎么关？入口速查 · SteadyRenew"/);
-  assert.match(zhArticle, /name="twitter:title" content="微信\/支付宝\/Apple\/Google 自动扣费怎么关？入口速查 · SteadyRenew"/);
+  assert.match(zhArticle, /<title>自动扣费开关在哪？微信\/支付宝\/Apple 解约入口速查（2026） · SteadyRenew<\/title>/);
+  assert.match(zhArticle, /property="og:title" content="自动扣费开关在哪？微信\/支付宝\/Apple 解约入口速查（2026） · SteadyRenew"/);
+  assert.match(zhArticle, /name="twitter:title" content="自动扣费开关在哪？微信\/支付宝\/Apple 解约入口速查（2026） · SteadyRenew"/);
   assert.match(zhArticle, /name="twitter:card" content="summary_large_image"/);
   assert.match(zhArticle, /name="twitter:image" content="https:\/\/steadyrenew\.com\/share-zh-CN\.jpg"/);
   assert.match(article, /name="twitter:image" content="https:\/\/steadyrenew\.com\/share-en\.jpg"/);
@@ -184,9 +184,9 @@ test('public blog files list app and posts under the canonical host', () => {
   assert.match(zhArticle, /"@type":"BreadcrumbList"/);
   assert.match(zhArticle, /"@type":"FAQPage"/);
   assert.match(zhArticle, /"datePublished":"2026-09-16"/);
-  assert.match(zhArticle, /"dateModified":"2026-11-12"/);
+  assert.match(zhArticle, /"dateModified":"2026-12-24"/);
   assert.match(zhArticle, /2026年9月16日/);
-  assert.match(zhArticle, /更新于 <time datetime="2026-11-12">2026年11月12日<\/time>/);
+  assert.match(zhArticle, /更新于 <time datetime="2026-12-24">2026年12月24日<\/time>/);
   assert.match(zhArticle, /<nav class="toc" aria-label="本文目录">/);
   assert.match(article, /<nav class="toc" aria-label="On this page">/);
   assert.match(
@@ -214,15 +214,23 @@ test('public blog files list app and posts under the canonical host', () => {
   assert.doesNotMatch(article, /hreflang=/);
 
   assert.match(sitemap, /<loc>https:\/\/steadyrenew.com\/<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/steadyrenew.com\/blog\/<\/loc>\s*<lastmod>2026-12-14<\/lastmod>/);
-  assert.match(sitemap, /<loc>https:\/\/steadyrenew.com\/zh\/blog\/<\/loc>\s*<lastmod>2026-12-14<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/steadyrenew.com\/blog\/<\/loc>\s*<lastmod>2026-12-24<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/steadyrenew.com\/zh\/blog\/<\/loc>\s*<lastmod>2026-12-24<\/lastmod>/);
   assert.match(
     sitemap,
-    /<loc>https:\/\/steadyrenew.com\/blog\/how-to-do-a-subscription-audit\/<\/loc>\s*<lastmod>2026-11-25<\/lastmod>/
+    /<loc>https:\/\/steadyrenew.com\/blog\/free-subscription-tracker\/<\/loc>\s*<lastmod>2026-11-30<\/lastmod>/
   );
   assert.match(
     sitemap,
-    /<loc>https:\/\/steadyrenew.com\/blog\/apple-free-trial-charge-refund\/<\/loc>\s*<lastmod>2026-11-25<\/lastmod>/
+    /<loc>https:\/\/steadyrenew.com\/zh\/blog\/subscription-renewal-reminder-methods-comparison\/<\/loc>\s*<lastmod>2026-12-24<\/lastmod>/
+  );
+  assert.match(
+    sitemap,
+    /<loc>https:\/\/steadyrenew.com\/blog\/how-to-do-a-subscription-audit\/<\/loc>\s*<lastmod>2026-12-24<\/lastmod>/
+  );
+  assert.match(
+    sitemap,
+    /<loc>https:\/\/steadyrenew.com\/blog\/apple-free-trial-charge-refund\/<\/loc>\s*<lastmod>2026-12-24<\/lastmod>/
   );
   assert.match(
     sitemap,
@@ -230,7 +238,7 @@ test('public blog files list app and posts under the canonical host', () => {
   );
   assert.match(
     sitemap,
-    /<loc>https:\/\/steadyrenew.com\/zh\/blog\/how-to-cancel-auto-renew\/<\/loc>\s*<lastmod>2026-11-12<\/lastmod>/
+    /<loc>https:\/\/steadyrenew.com\/zh\/blog\/how-to-cancel-auto-renew\/<\/loc>\s*<lastmod>2026-12-24<\/lastmod>/
   );
   assert.match(robots, /Disallow: \/api\//);
   assert.match(robots, /Disallow: \/\.netlify\//);
@@ -519,4 +527,91 @@ Body copy.
   assert.match(postHtml, /property="og:image" content="https:\/\/steadyrenew\.com\/blog\/custom-shot\.png"/);
   assert.match(postHtml, /"image":"https:\/\/steadyrenew\.com\/blog\/custom-shot\.png"/);
   assert.match(postHtml, /<aside class="quick-answer"/);
+});
+
+test('all published blog posts and index pages emit valid JSON-LD schemas with real assets and funnel wiring', () => {
+  const posts = loadPosts(rootDir);
+  const published = posts.filter(post => post.status === 'published');
+  const files = Object.fromEntries(
+    buildPublicFiles(posts, '2026-12-24').map(file => [file.filePath, file.contents])
+  );
+
+  const extractJsonLd = (html: string, label: string): Array<Record<string, unknown>> => {
+    const matches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.ok(matches.length > 0, `${label} is missing JSON-LD scripts`);
+    return matches.map(match => JSON.parse(match[1]) as Record<string, unknown>);
+  };
+
+  for (const indexFile of ['blog/index.html', 'zh/blog/index.html']) {
+    const blocks = extractJsonLd(files[indexFile] ?? '', indexFile);
+    const collection = blocks.find(item => item['@type'] === 'CollectionPage');
+    const breadcrumb = blocks.find(item => item['@type'] === 'BreadcrumbList');
+    assert.ok(collection, `${indexFile} missing CollectionPage JSON-LD`);
+    assert.ok(breadcrumb, `${indexFile} missing BreadcrumbList JSON-LD`);
+    const items = breadcrumb.itemListElement as Array<{ item: string }>;
+    assert.ok(items.every(i => i.item.startsWith('https://steadyrenew.com/') && i.item.endsWith('/')));
+  }
+
+  for (const post of published) {
+    const filePath = post.lang.startsWith('zh')
+      ? `zh/blog/${post.slug}/index.html`
+      : `blog/${post.slug}/index.html`;
+    const html = files[filePath] ?? '';
+    const canonical = postCanonicalUrl(post.slug, post.lang);
+    const blocks = extractJsonLd(html, filePath);
+
+    const article = blocks.find(item => item['@type'] === 'Article');
+    const breadcrumb = blocks.find(item => item['@type'] === 'BreadcrumbList');
+    const faq = blocks.find(item => item['@type'] === 'FAQPage');
+    assert.ok(article, `${filePath} missing Article JSON-LD`);
+    assert.ok(breadcrumb, `${filePath} missing BreadcrumbList JSON-LD`);
+    assert.ok(faq, `${filePath} missing FAQPage JSON-LD`);
+
+    assert.ok(typeof article.headline === 'string' && article.headline.trim().length > 0);
+    assert.ok(typeof article.description === 'string' && article.description.trim().length > 0);
+    assert.equal(article.url, canonical);
+    assert.match(String(article.datePublished), /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(String(article.dateModified), /^\d{4}-\d{2}-\d{2}$/);
+
+    const imageUrl = String(article.image ?? '');
+    assert.ok(imageUrl.startsWith('https://steadyrenew.com/'), `${filePath} image URL must be canonical`);
+    const localAsset = path.join(rootDir, 'public', imageUrl.replace('https://steadyrenew.com/', ''));
+    assert.ok(existsSync(localAsset), `${filePath} references missing image asset: ${localAsset}`);
+
+    const author = article.author as { url?: string };
+    const publisher = article.publisher as { logo?: { url?: string } };
+    assert.ok(author?.url?.startsWith('https://'));
+    assert.ok(publisher?.logo?.url?.startsWith('https://steadyrenew.com/'));
+
+    const crumbItems = breadcrumb.itemListElement as Array<{ item: string }>;
+    assert.equal(crumbItems.length, 3, `${filePath} BreadcrumbList should have 3 items`);
+    assert.ok(crumbItems.every(i => i.item.startsWith('https://steadyrenew.com/') && i.item.endsWith('/')));
+
+    const faqEntities = faq.mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
+    assert.ok(faqEntities.length >= 3, `${filePath} FAQPage should contain >= 3 questions`);
+    for (const q of faqEntities) {
+      assert.ok(q.name.trim().length > 0 && !/<[a-z]/i.test(q.name), `${filePath} FAQ question invalid`);
+      assert.ok(
+        q.acceptedAnswer.text.trim().length > 0 && !/<[a-z]/i.test(q.acceptedAnswer.text),
+        `${filePath} FAQ answer invalid`
+      );
+    }
+
+    assert.match(html, /data-funnel-event="blog_nav_click"/);
+    assert.match(html, /data-funnel-event="blog_footer_click"/);
+    assert.match(html, /navigator\.sendBeacon\('\/api\/funnel'/);
+  }
+
+  const appleHtml = files['blog/apple-free-trial-charge-refund/index.html'] ?? '';
+  assert.match(appleHtml, /class="mid-nudge"/);
+  assert.match(appleHtml, /data-funnel-event="blog_mid_click"/);
+  assert.match(appleHtml, /href="\/app\?ref=blog-apple-free-trial-charge-refund"/);
+
+  const zhCancelHtml = files['zh/blog/how-to-cancel-auto-renew/index.html'] ?? '';
+  assert.match(zhCancelHtml, /class="mid-nudge"/);
+  assert.match(zhCancelHtml, /data-funnel-event="blog_mid_click"/);
+
+  const draftHtml = renderBlogPost(pairedPost('en', 'draft', 'draft-no-beacon'));
+  assert.doesNotMatch(draftHtml, /data-funnel-event=/);
+  assert.doesNotMatch(draftHtml, /sendBeacon\('\/api\/funnel'/);
 });

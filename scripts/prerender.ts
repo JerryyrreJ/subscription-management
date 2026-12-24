@@ -49,7 +49,10 @@ try {
     if (page.kind === 'privacy' || page.kind === 'terms') {
       const content = legalContent[page.locale][page.kind];
       const html = renderToString(createElement(LegalPage, { kind: page.kind, locale: page.locale }));
-      const result = head(template, `${content.title} — SteadyRenew`, content.intro, origin + page.canonicalPath, page.locale, Boolean(legalContact.email))
+      const legalTitle = page.locale === 'zh-CN'
+        ? (page.kind === 'privacy' ? '隐私政策与数据保护说明 — SteadyRenew' : '托管服务条款与使用协议 — SteadyRenew')
+        : (page.kind === 'privacy' ? 'Privacy Policy & Data Handling — SteadyRenew' : 'Terms of Service & Hosted Plan — SteadyRenew');
+      const result = head(template, legalTitle, content.intro, origin + page.canonicalPath, page.locale, Boolean(legalContact.email))
         .replace('<div id="root"></div>', `<div id="root">${html}</div>`)
         .replace('</head>', `<link rel="stylesheet" href="/assets/${legalCss[0]}" />\n</head>`);
       const destination = path.join(out, route, 'index.html');
@@ -65,14 +68,16 @@ try {
     const en = pricing ? '/pricing/' : '/';
     const zh = pricing ? '/zh/pricing/' : '/zh/';
     const alternates = `<link rel="alternate" hreflang="en" href="${origin}${en}" />\n<link rel="alternate" hreflang="zh-CN" href="${origin}${zh}" />\n<link rel="alternate" hreflang="x-default" href="${origin}${en}" />`;
+    const pageTitle = pricing ? copy.pricingSeoTitle : copy.title;
+    const pageDescription = pricing ? copy.pricingSeoDescription : copy.description;
     const structured = !indexable ? '' : `${jsonLdScript(marketingStructuredData({
-      description: pricing ? copy.priceIntro : copy.description,
+      description: pageDescription,
       inLanguage: page.locale,
       url: origin + page.canonicalPath,
       origin,
       faqs: copy.faqs,
     }))}\n`;
-    const result = head(template, pricing ? `${copy.pricing} — SteadyRenew` : copy.title, pricing ? copy.priceIntro : copy.description, origin + page.canonicalPath, page.locale, indexable)
+    const result = head(template, pageTitle, pageDescription, origin + page.canonicalPath, page.locale, indexable)
       .replace('<div id="root"></div>', `<div id="root">${html}</div>`)
       .replace('</head>', `${alternates}\n${structured}<link rel="modulepreload" crossorigin href="/assets/${js[0]}" />\n<link rel="stylesheet" href="/assets/${css[0]}" />\n</head>`);
     const destination = path.join(out, route, 'index.html');

@@ -22,6 +22,8 @@ import {
 import { useTranslation } from 'react-i18next'
 import { isWebAuthnAvailable, resolvePasskeyErrorCode } from '../utils/passkey'
 import { isEmailNotConfirmedError, resolveAuthErrorCode } from '../utils/authFlow'
+import { getStoredAttributionRef } from '../utils/attribution'
+import { sendFunnelEventOncePerRef } from '../utils/funnel'
 import {
  getPasswordRuleChecklist,
  getPasswordValidationKey,
@@ -462,6 +464,8 @@ export function AuthModal({ isOpen, onClose, contextBanner }: AuthModalProps) {
      }
      return
     }
+
+    sendFunnelEventOncePerRef('signup_completed', getStoredAttributionRef())
 
     if (result.requiresEmailConfirmation) {
      enterConfirmationView(trimmedEmail, 'signup')

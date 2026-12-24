@@ -6,7 +6,10 @@ export default function LegalPage({ kind = 'privacy', locale = 'en' }: { kind?: 
  const c = legalContent[locale][kind];
  const zh = locale === 'zh-CN';
  const prefix = zh ? '/zh' : '';
- useEffect(() => { document.title = `${c.title} — SteadyRenew`; }, [c.title]);
+ const seoTitle = zh
+  ? (kind === 'privacy' ? '隐私政策与数据保护说明 — SteadyRenew' : '托管服务条款与使用协议 — SteadyRenew')
+  : (kind === 'privacy' ? 'Privacy Policy & Data Handling — SteadyRenew' : 'Terms of Service & Hosted Plan — SteadyRenew');
+ useEffect(() => { document.title = seoTitle; }, [seoTitle]);
  return (
   <div className="legal-page">
    <a className="legal-skip" href="#legal-main">{zh ? '跳至正文' : 'Skip to content'}</a>

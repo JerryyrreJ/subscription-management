@@ -4,7 +4,7 @@ seoTitle: "How to Do a Subscription Audit (Keep, Cancel, Remind)"
 slug: how-to-do-a-subscription-audit
 description: "Check your bank statements, app stores, and wallets in 30 minutes to find every recurring bill, cancel unused plans, and catch annual renewals early."
 date: 2026-09-16
-updated: 2026-11-25
+updated: 2026-12-24
 status: published
 lang: en
 cluster: audit-cleanup
@@ -146,6 +146,7 @@ Save the cancellation email or confirmation screen, leave a note of the old bill
 ## Related reading
 
 - [How to choose a subscription tracker without linking your bank](https://steadyrenew.com/blog/best-subscription-trackers-without-bank-login/)
+- [Free subscription trackers in 2026: what’s actually $0 vs. paywalled](https://steadyrenew.com/blog/free-subscription-tracker/)
 - [Subscription tracker alternatives without linking your bank](https://steadyrenew.com/blog/rocket-money-alternatives-without-bank-login/)
 - [Charged after an Apple free trial? How to check what billed you and request a refund](https://steadyrenew.com/blog/apple-free-trial-charge-refund/)
 - [Charged after a Google Play free trial? How to cancel and request a refund](https://steadyrenew.com/blog/google-play-free-trial-cancel-refund/)

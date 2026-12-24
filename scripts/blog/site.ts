@@ -17,12 +17,12 @@ export function configurePublicSite(siteUrl?: string, appUrl?: string): void {
 export const SITE_NAME = 'SteadyRenew';
 export const BLOG_PATH = '/blog';
 export const ZH_BLOG_PATH = '/zh/blog';
-export const BLOG_INDEX_TITLE = 'Guides';
+export const BLOG_INDEX_TITLE = 'Subscription Guides: Audits & Renewal Tracking';
 export const BLOG_INDEX_DESCRIPTION =
-  'Guides to finding recurring charges, canceling unused subscriptions, and keeping track of renewal dates.';
-export const ZH_BLOG_INDEX_TITLE = '指南';
+  'Practical guides to finding recurring charges, canceling unused subscriptions and free trials, and tracking renewal dates without bank logins.';
+export const ZH_BLOG_INDEX_TITLE = '订阅管理指南：自动续费排查、退款与到期提醒';
 export const ZH_BLOG_INDEX_DESCRIPTION =
-  '从账单和支付平台查找订阅，取消不用的服务，记录下次扣款日期。';
+  '覆盖微信、支付宝、Apple、Google Play 与海外 AI 订阅的实用指南：一步步查找隐性自动扣费、关闭不需要的续费、申请试用误扣退款，并提前记录下次续费日期。';
 
 export function isZhLang(lang?: string | null): boolean {
   return Boolean(lang && lang.trim().toLowerCase().startsWith('zh'));

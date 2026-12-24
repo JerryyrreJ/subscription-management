@@ -1,10 +1,11 @@
 ---
 title: "Charged after an Apple free trial? How to check what billed you and request a refund"
-seoTitle: "Does an Apple Free Trial Show on Your Bill? Charges & Refunds"
+seoTitle: "Apple Free Trial on Your Bill? What Shows Up & How to Refund"
 slug: apple-free-trial-charge-refund
-description: "See if an Apple free trial shows up on your bill or bank statement, how to check APPLE.COM/BILL charges, and how to cancel and request a refund."
+description: "No real charge posts during an Apple free trial—only a $0.00 receipt or brief card hold—unless the 24-hour renewal hits. See what appears on bank & family bills, plus refund steps."
+summary: "An active Apple free trial does not post a real charge on your bank or phone bill—only a $0.00 Apple receipt and occasionally a temporary card authorization hold. However, Apple can attempt renewal up to 24 hours before the trial ends. If APPLE.COM/BILL already billed you, cancel in Settings → Subscriptions first, then submit a refund at reportaproblem.apple.com."
 date: 2026-11-12
-updated: 2026-11-25
+updated: 2026-12-24
 status: published
 lang: en
 cluster: trials-refunds
@@ -128,6 +129,8 @@ Treat bank chargebacks as a last resort reserved for actual unauthorized fraud. 
 
 - [Charged after a Google Play free trial? How to cancel and request a refund](https://steadyrenew.com/blog/google-play-free-trial-cancel-refund/)
 - [How to find and cancel PayPal automatic payments (billing agreements)](https://steadyrenew.com/blog/paypal-automatic-payments-cancel-find/)
+- [Free subscription trackers in 2026: what’s actually $0 vs. paywalled](https://steadyrenew.com/blog/free-subscription-tracker/)
+- [How to choose a subscription tracker without linking your bank](https://steadyrenew.com/blog/best-subscription-trackers-without-bank-login/)
 - [How to do a subscription audit (keep / cancel / remind)](https://steadyrenew.com/blog/how-to-do-a-subscription-audit/)
 - [Rocket Money alternatives that don’t ask for your bank login](https://steadyrenew.com/blog/rocket-money-alternatives-without-bank-login/)
 - [自动扣费在哪里看、怎么关？微信 / 支付宝 / Apple / Google 入口速查（中文）](https://steadyrenew.com/zh/blog/how-to-cancel-auto-renew/)
